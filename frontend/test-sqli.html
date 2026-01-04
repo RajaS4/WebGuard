@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SQL Injection Test Page - WebGuard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#c9d1d9}
+.container{max-width:900px;margin:0 auto;padding:40px 20px}
+.test-box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:20px}
+.vulnerable{border-left:4px solid #f85149}
+.query-box{background:#0d1117;border:1px solid #30363d;padding:12px;border-radius:8px;font-family:monospace;font-size:13px;color:#58a6ff;margin-top:8px}
+</style>
+</head>
+<body>
+<div class="container">
+<h1 class="text-3xl font-bold mb-2 bg-gradient-to-r from-red-400 to-pink-500 bg-clip-text text-transparent">SQL Injection Test Laboratory</h1>
+<p class="text-gray-400 mb-8">🚨 Deze pagina bevat opzettelijk SQL injection vulnerabilities voor testing</p>
+
+<!-- Test 1: Error-Based SQL Injection -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 1: Error-Based SQL Injection</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?id=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result1">Loading user...</p>
+<div class="query-box" id="query1"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?id=1' OR '1'='1</p>
+<p class="text-xs text-gray-500 mt-1">Database: MySQL</p>
+</div>
+
+<!-- Test 2: Login Bypass -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 2: Authentication Bypass</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameters: <code class="text-cyan-400">?username=</code> and <code class="text-cyan-400">?password=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result2">Login status...</p>
+<div class="query-box" id="query2"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?username=admin'--&password=anything</p>
+<p class="text-xs text-gray-500 mt-1">Database: PostgreSQL</p>
+</div>
+
+<!-- Test 3: UNION-Based Injection -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 3: UNION-Based SQL Injection</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?category=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result3">Loading products...</p>
+<div class="query-box" id="query3"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?category=1' UNION SELECT NULL,@@version--</p>
+<p class="text-xs text-gray-500 mt-1">Database: MySQL</p>
+</div>
+
+<!-- Test 4: Search Field SQLi -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 4: Search Function SQL Injection</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?search=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result4">Search results...</p>
+<div class="query-box" id="query4"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?search=test' AND '1'='2</p>
+<p class="text-xs text-gray-500 mt-1">Database: SQL Server</p>
+</div>
+
+<!-- Test 5: Numeric Parameter -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 5: Numeric Parameter Injection</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?page=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result5">Loading page...</p>
+<div class="query-box" id="query5"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?page=1 OR 1=1</p>
+<p class="text-xs text-gray-500 mt-1">Database: MySQL</p>
+</div>
+
+<!-- Test 6: Order By Injection -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 6: ORDER BY Injection</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?sort=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result6">Sorting data...</p>
+<div class="query-box" id="query6"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?sort=name' OR '1'='1</p>
+<p class="text-xs text-gray-500 mt-1">Database: MySQL</p>
+</div>
+
+<!-- Form Test -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 7: Form-Based SQL Injection</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable form input</p>
+<form id="searchForm" class="mb-3">
+<input type="text" name="query" placeholder="Search users..." class="w-full bg-gray-900 text-white border border-gray-700 rounded px-3 py-2 mb-2">
+<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Search</button>
+</form>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white" id="result7">Form results...</p>
+<div class="query-box" id="query7"></div>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: admin' OR '1'='1' --</p>
+</div>
+
+<div class="mt-8 p-4 bg-red-900 bg-opacity-20 border border-red-700 rounded">
+<p class="text-red-400 text-sm mb-2">
+<strong>🚨 CRITICAL WARNING:</strong> Deze pagina simuleert SQL injection vulnerabilities voor educational testing.
+</p>
+<p class="text-yellow-400 text-sm">
+<strong>Test URL voor scanner:</strong>
+<code class="bg-gray-900 px-2 py-1 rounded ml-2">https://webguard.zyber.be/test-sqli.html?id=1</code>
+</p>
+</div>
+
+<div class="mt-4 p-4 bg-blue-900 bg-opacity-20 border border-blue-700 rounded">
+<h3 class="text-blue-400 font-bold mb-2">🛡️ Hoe SQL Injection te voorkomen:</h3>
+<ul class="text-sm text-gray-300 space-y-2">
+<li><strong>1. Parameterized Queries (Prepared Statements):</strong>
+<div class="bg-gray-900 p-2 rounded mt-1 font-mono text-xs text-green-400">
+query = "SELECT * FROM users WHERE id = ?"<br>
+cursor.execute(query, (user_id,))
+</div>
+</li>
+<li><strong>2. ORM Frameworks gebruiken:</strong>
+<div class="bg-gray-900 p-2 rounded mt-1 font-mono text-xs text-green-400">
+User.objects.filter(id=user_id)  # Django ORM<br>
+session.query(User).filter(User.id == user_id)  # SQLAlchemy
+</div>
+</li>
+<li><strong>3. Input Validation:</strong> Valideer type en format van user input</li>
+<li><strong>4. Least Privilege:</strong> Database users met minimale permissions</li>
+<li><strong>5. Stored Procedures:</strong> Met proper parameter handling</li>
+<li><strong>6. WAF (Web Application Firewall):</strong> Extra security layer</li>
+</ul>
+</div>
+</div>
+
+<script>
+const urlParams = new URLSearchParams(window.location.search);
+
+// Test 1: Error-Based
+const id = urlParams.get('id') || '1';
+const query1 = `SELECT * FROM users WHERE id = '${id}'`;
+document.getElementById('query1').textContent = query1;
+
+if (id.includes("'") || id.includes('"')) {
+    document.getElementById('result1').innerHTML = '<span class="text-red-400">❌ SQL Syntax Error near \'' + id + '\'</span><br><span class="text-xs text-gray-500">You have an error in your SQL syntax; check the manual that corresponds to your MySQL server version</span>';
+} else {
+    document.getElementById('result1').innerHTML = '<span class="text-green-400">✓ User found: John Doe</span>';
+}
+
+// Test 2: Login Bypass
+const username = urlParams.get('username') || 'user';
+const password = urlParams.get('password') || 'pass';
+const query2 = `SELECT * FROM users WHERE username = '${username}' AND password = '${password}'`;
+document.getElementById('query2').textContent = query2;
+
+if (username.includes("'--") || username.includes("' OR") || password.includes("'--")) {
+    document.getElementById('result2').innerHTML = '<span class="text-red-400">❌ PostgreSQL ERROR: syntax error at or near "--"</span><br><span class="text-xs text-gray-500">ERROR: unterminated quoted string at or near "\'"</span>';
+} else {
+    document.getElementById('result2').innerHTML = '<span class="text-yellow-400">⚠️ Login failed: Invalid credentials</span>';
+}
+
+// Test 3: UNION-Based
+const category = urlParams.get('category') || '1';
+const query3 = `SELECT name, price FROM products WHERE category = '${category}'`;
+document.getElementById('query3').textContent = query3;
+
+if (category.includes('UNION') || category.includes('@@version')) {
+    document.getElementById('result3').innerHTML = '<span class="text-red-400">❌ SQL Error: UNION operator requires equal number of columns</span><br><span class="text-xs text-gray-500">The used SELECT statements have a different number of columns</span>';
+} else {
+    document.getElementById('result3').innerHTML = '<span class="text-green-400">✓ Products loaded</span>';
+}
+
+// Test 4: Search Field
+const search = urlParams.get('search') || '';
+if (search) {
+    const query4 = `SELECT * FROM articles WHERE title LIKE '%${search}%'`;
+    document.getElementById('query4').textContent = query4;
+    
+    if (search.includes("'")) {
+        document.getElementById('result4').innerHTML = '<span class="text-red-400">❌ Microsoft SQL Server Error: Unclosed quotation mark after the character string</span>';
+    } else {
+        document.getElementById('result4').innerHTML = '<span class="text-green-400">✓ ' + Math.floor(Math.random() * 10) + ' results found</span>';
+    }
+} else {
+    document.getElementById('query4').textContent = 'SELECT * FROM articles WHERE title LIKE \'%search%\'';
+    document.getElementById('result4').innerHTML = '<span class="text-gray-400">Enter search term...</span>';
+}
+
+// Test 5: Numeric Parameter
+const page = urlParams.get('page') || '1';
+const query5 = `SELECT * FROM content WHERE page_id = ${page}`;
+document.getElementById('query5').textContent = query5;
+
+if (page.includes('OR') || page.includes('=')) {
+    document.getElementById('result5').innerHTML = '<span class="text-yellow-400">⚠️ Multiple pages returned (SQL injection detected)</span>';
+} else {
+    document.getElementById('result5').innerHTML = '<span class="text-green-400">✓ Page ' + page + ' loaded</span>';
+}
+
+// Test 6: ORDER BY
+const sort = urlParams.get('sort') || 'name';
+const query6 = `SELECT * FROM users ORDER BY ${sort}`;
+document.getElementById('query6').textContent = query6;
+
+if (sort.includes("'") || sort.includes('OR')) {
+    document.getElementById('result6').innerHTML = '<span class="text-red-400">❌ MySQL Error: Unknown column in \'order clause\'</span>';
+} else {
+    document.getElementById('result6').innerHTML = '<span class="text-green-400">✓ Data sorted by ' + sort + '</span>';
+}
+
+// Test 7: Form
+document.getElementById('searchForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const formQuery = this.query.value;
+    const query7 = `SELECT * FROM users WHERE name LIKE '%${formQuery}%'`;
+    document.getElementById('query7').textContent = query7;
+    
+    if (formQuery.includes("'") || formQuery.includes('--') || formQuery.includes('OR')) {
+        document.getElementById('result7').innerHTML = '<span class="text-red-400">❌ SQL Syntax Error: You have an error in your SQL syntax</span>';
+    } else {
+        document.getElementById('result7').innerHTML = '<span class="text-green-400">✓ Search completed: ' + Math.floor(Math.random() * 5) + ' users found</span>';
+    }
+});
+</script>
+</body>
+</html>
+
+

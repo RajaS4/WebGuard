@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reports - WebGuard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg-dark:#0d1117;--bg-card:#161b22;--border-color:#30363d;--text-light:#c9d1d9;--text-muted:#8b949e;--accent-start:#00f7ff;--accent-end:#00e0ff;--green:#34d399;--red:#ef4444;--yellow:#facc15;--orange:#fb923c}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg-dark);color:var(--text-light);overflow-x:hidden;margin:0}
+.font-mono{font-family:'JetBrains Mono',monospace}
+.gradient-text{background-image:linear-gradient(to right,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn-primary{background:linear-gradient(to right,var(--accent-start),var(--accent-end));color:var(--bg-dark);font-weight:700;padding:12px 24px;border-radius:8px;transition:all .2s;box-shadow:0 4px 12px rgba(0,247,255,.2);border:none;cursor:pointer;text-decoration:none;display:inline-block}
+.btn-secondary{background:var(--bg-card);color:var(--text-light);border:1px solid var(--border-color);padding:8px 16px;border-radius:8px;transition:all .2s;cursor:pointer;font-size:13px}
+.btn-secondary:hover{border-color:var(--accent-end);color:var(--accent-end)}
+.btn-danger{background:rgba(239,68,68,.2);color:var(--red);border:1px solid var(--red);padding:8px 16px;border-radius:8px;transition:all .2s;cursor:pointer;font-size:13px}
+.btn-danger:hover{background:rgba(239,68,68,.3)}
+.sidebar{width:260px;background:#0a0e14;height:100vh;position:fixed;left:0;top:0;border-right:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:24px}
+.logo{font-size:24px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:opacity .2s}
+.nav-link{display:flex;align-items:center;padding:12px 16px;color:var(--text-muted);text-decoration:none;border-radius:8px;transition:all .2s;margin-bottom:8px}
+.nav-link:hover,.nav-link.active{background:var(--bg-card);color:var(--text-light)}
+.nav-link svg{width:20px;height:20px;margin-right:12px}
+.main-content{margin-left:260px;padding:32px}
+.report-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:20px;margin-bottom:16px;transition:all .2s;cursor:pointer}
+.report-card:hover{border-color:var(--accent-end);transform:translateY(-2px)}
+.module-badge{background:var(--bg-dark);border:1px solid var(--border-color);padding:4px 10px;border-radius:6px;font-size:11px;font-weight:600;margin-right:6px;margin-bottom:6px;display:inline-block}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div>
+<a href="index.html" class="logo gradient-text" style="text-decoration:none;display:block;margin-bottom:40px">WEBGUARD</a>
+<nav>
+<a href="index.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+Dashboard
+</a>
+<a href="new-scan.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+New Scan
+</a>
+<a href="reports.html" class="nav-link active">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+Reports
+</a>
+</nav>
+</div>
+<div class="text-gray-500 text-xs">
+<p>&copy; 2026 WebGuard</p>
+<p class="mt-1">v1.0.0</p>
+</div>
+</aside>
+
+<main class="main-content">
+<div class="flex justify-between items-center mb-8">
+<div>
+<h1 class="text-3xl font-bold text-white">Scan Reports</h1>
+<p class="text-gray-400 mt-2">Historical scan results and findings</p>
+</div>
+<div class="flex gap-3">
+<button onclick="clearAllReports()" class="btn-danger">Clear All</button>
+<a href="new-scan.html" class="btn-primary">New Scan</a>
+</div>
+</div>
+
+<div id="reportsList">
+<!-- Reports will be populated by JS -->
+</div>
+
+<div id="emptyState" class="hidden card p-12 text-center">
+<svg class="w-16 h-16 mx-auto mb-4 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+</svg>
+<p class="text-gray-500 mb-4">No scan reports yet</p>
+<a href="new-scan.html" class="btn-primary">Run Your First Scan</a>
+</div>
+</main>
+
+<script>
+const MODULE_NAMES={
+'subdomain':'Subdomain Discovery',
+'dns_whois':'DNS & Whois',
+'security_headers':'Security Headers',
+'cookie_security':'Cookie Security',
+'port_scan':'Port Scan',
+'dir_brute':'Directory Brute',
+'sql_injection':'SQL Injection',
+'xss_engine':'XSS Scanner',
+'whatruns':'Tech Stack'
+};
+
+function loadReports(){
+const reports=JSON.parse(localStorage.getItem('scanReports')||'[]');
+const reportsList=document.getElementById('reportsList');
+const emptyState=document.getElementById('emptyState');
+
+if(reports.length===0){
+reportsList.innerHTML='';
+emptyState.classList.remove('hidden');
+return;
+}
+
+emptyState.classList.add('hidden');
+reportsList.innerHTML='';
+
+reports.forEach((report,idx)=>{
+const date=new Date(report.timestamp);
+const div=document.createElement('div');
+div.className='report-card';
+div.onclick=()=>viewReport(idx);
+div.innerHTML=`
+<div class="flex justify-between items-start mb-3">
+<div>
+<span class="text-sm font-mono gradient-text">${report.reportId}</span>
+<h3 class="text-lg font-semibold text-white mt-1">${report.target}</h3>
+</div>
+<span class="text-xs text-gray-500">${date.toLocaleString()}</span>
+</div>
+<div class="flex flex-wrap gap-2 mb-3">
+${report.modules.map(m=>`<span class="module-badge">${MODULE_NAMES[m]||m}</span>`).join('')}
+</div>
+<div class="flex justify-between items-center">
+<span class="text-sm text-gray-400">${report.modules.length} module${report.modules.length>1?'s':''} scanned</span>
+<div class="flex gap-2">
+<button onclick="event.stopPropagation();deleteReport(${idx})" class="btn-danger">Delete</button>
+<button onclick="viewReport(${idx})" class="btn-secondary">View Details</button>
+</div>
+</div>
+`;
+reportsList.appendChild(div);
+});
+}
+
+function viewReport(idx){
+const reports=JSON.parse(localStorage.getItem('scanReports')||'[]');
+if(!reports[idx])return;
+
+const report=reports[idx];
+localStorage.setItem('reportId',report.reportId);
+localStorage.setItem('scanTarget',report.target);
+localStorage.setItem('selectedModules',JSON.stringify(report.modules));
+localStorage.setItem('moduleResults',JSON.stringify(report.results));
+
+const scanReports=JSON.parse(localStorage.getItem('scanReports')||'[]');
+if(scanReports[idx]&&scanReports[idx].targetInfo){
+localStorage.setItem('targetInfo',JSON.stringify(scanReports[idx].targetInfo));
+}
+
+window.location.href='results.html';
+}
+
+function deleteReport(idx){
+const reports=JSON.parse(localStorage.getItem('scanReports')||'[]');
+reports.splice(idx,1);
+localStorage.setItem('scanReports',JSON.stringify(reports));
+loadReports();
+}
+
+function clearAllReports(){
+if(confirm('Are you sure you want to delete all scan reports? This cannot be undone.')){
+localStorage.setItem('scanReports','[]');
+loadReports();
+}
+}
+
+loadReports();
+</script>
+</body>
+</html>
+

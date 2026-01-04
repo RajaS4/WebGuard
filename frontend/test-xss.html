@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>XSS Test Page - WebGuard</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;background:#0d1117;color:#c9d1d9}
+.container{max-width:900px;margin:0 auto;padding:40px 20px}
+.test-box{background:#161b22;border:1px solid #30363d;border-radius:12px;padding:24px;margin-bottom:20px}
+.vulnerable{border-left:4px solid #f85149}
+</style>
+</head>
+<body>
+<div class="container">
+<h1 class="text-3xl font-bold mb-2 bg-gradient-to-r from-cyan-400 to-blue-500 bg-clip-text text-transparent">XSS Test Laboratory</h1>
+<p class="text-gray-400 mb-8">⚠️ Deze pagina bevat opzettelijk XSS vulnerabilities voor testing</p>
+
+<!-- Test 1: Reflected XSS in URL Parameter -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 1: Reflected XSS (URL Parameter)</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?name=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white">Welcome, <span id="username"></span>!</p>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?name=&lt;img src=x onerror=alert(1337)&gt;</p>
+</div>
+
+<!-- Test 2: Reflected XSS in Search Parameter -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 2: Search Function XSS</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?search=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white">Search results for: <span id="searchterm"></span></p>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?search=&lt;script&gt;alert(1337)&lt;/script&gt;</p>
+</div>
+
+<!-- Test 3: Reflected XSS in Multiple Parameters -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 3: Multiple Parameters</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameters: <code class="text-cyan-400">?user=</code> and <code class="text-cyan-400">?message=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white"><span id="user"></span> says: <span id="message"></span></p>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?user=hacker&message=&lt;img src=x onerror=alert(1337)&gt;</p>
+</div>
+
+<!-- Test 4: DOM XSS -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 4: DOM-Based XSS</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable: URL Fragment (hash)</p>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white">Page section: <span id="section"></span></p>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: #&lt;img src=x onerror=alert(1337)&gt;</p>
+</div>
+
+<!-- Test 5: Form-based XSS -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 5: Form Submission XSS</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable form input</p>
+<form id="commentForm" class="mb-3">
+<input type="text" name="comment" placeholder="Leave a comment..." class="w-full bg-gray-900 text-white border border-gray-700 rounded px-3 py-2 mb-2">
+<button type="submit" class="bg-blue-600 text-white px-4 py-2 rounded">Submit</button>
+</form>
+<div class="bg-gray-900 p-4 rounded">
+<p class="text-white">Latest comment: <span id="latestComment"></span></p>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: &lt;img src=x onerror=alert(1337)&gt;</p>
+</div>
+
+<!-- Test 6: Attribute Context XSS -->
+<div class="test-box vulnerable">
+<h2 class="text-xl font-bold text-white mb-2">Test 6: Attribute Context</h2>
+<p class="text-sm text-gray-400 mb-3">Vulnerable parameter: <code class="text-cyan-400">?title=</code></p>
+<div class="bg-gray-900 p-4 rounded">
+<input type="text" id="titleInput" value="" class="w-full bg-gray-800 text-white border border-gray-700 rounded px-3 py-2" readonly>
+</div>
+<p class="text-xs text-red-400 mt-2">⚡ Try: ?title=" onmouseover="alert(1337)</p>
+</div>
+
+<div class="mt-8 p-4 bg-yellow-900 bg-opacity-20 border border-yellow-700 rounded">
+<p class="text-yellow-400 text-sm">
+<strong>⚠️ Waarschuwing:</strong> Deze pagina is bedoeld voor testing. Gebruik deze URL in je scanner:
+<code class="bg-gray-900 px-2 py-1 rounded ml-2">https://webguard.zyber.be/test-xss.html?name=test</code>
+</p>
+</div>
+</div>
+
+<script>
+// Test 1: Reflected XSS in URL parameter
+const urlParams = new URLSearchParams(window.location.search);
+const name = urlParams.get('name');
+if (name) {
+    // VULNERABLE: Direct innerHTML assignment
+    document.getElementById('username').innerHTML = name;
+}
+
+// Test 2: Search XSS
+const search = urlParams.get('search');
+if (search) {
+    // VULNERABLE: Direct innerHTML assignment
+    document.getElementById('searchterm').innerHTML = search;
+}
+
+// Test 3: Multiple parameters
+const user = urlParams.get('user');
+const message = urlParams.get('message');
+if (user) {
+    document.getElementById('user').innerHTML = user;
+}
+if (message) {
+    document.getElementById('message').innerHTML = message;
+}
+
+// Test 4: DOM XSS via hash
+const hash = window.location.hash.substring(1);
+if (hash) {
+    // VULNERABLE: Direct innerHTML from hash
+    document.getElementById('section').innerHTML = hash;
+}
+
+// Test 5: Form XSS
+document.getElementById('commentForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const comment = this.comment.value;
+    // VULNERABLE: Direct innerHTML assignment
+    document.getElementById('latestComment').innerHTML = comment;
+});
+
+// Test 6: Attribute context
+const title = urlParams.get('title');
+if (title) {
+    // VULNERABLE: Setting attribute with user input
+    document.getElementById('titleInput').setAttribute('value', title);
+}
+</script>
+</body>
+</html>
+
+

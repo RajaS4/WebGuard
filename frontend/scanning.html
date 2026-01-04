@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scanning - WebGuard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg-dark:#0d1117;--bg-card:#161b22;--border-color:#30363d;--text-light:#c9d1d9;--text-muted:#8b949e;--accent-start:#00f7ff;--accent-end:#00e0ff;--green:#34d399}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg-dark);color:var(--text-light);overflow-x:hidden;margin:0}
+.font-mono{font-family:'JetBrains Mono',monospace}
+.gradient-text{background-image:linear-gradient(to right,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn-primary{background:linear-gradient(to right,var(--accent-start),var(--accent-end));color:var(--bg-dark);font-weight:700;padding:12px 24px;border-radius:8px;transition:all .2s;box-shadow:0 4px 12px rgba(0,247,255,.2);border:none;cursor:pointer;flex:1}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{background:var(--bg-card);color:var(--text-light);border:1px solid var(--border-color);padding:12px 24px;border-radius:8px;transition:all .2s;cursor:pointer;flex:1}
+.btn-secondary:hover{border-color:var(--accent-end);color:var(--accent-end)}
+.sidebar{width:260px;background:#0a0e14;height:100vh;position:fixed;left:0;top:0;border-right:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:24px}
+.logo{font-size:24px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:opacity .2s}
+.logo:hover{opacity:.8}
+.nav-link{display:flex;align-items:center;padding:12px 16px;color:var(--text-muted);text-decoration:none;border-radius:8px;transition:all .2s;margin-bottom:8px}
+.nav-link:hover,.nav-link.active{background:var(--bg-card);color:var(--text-light)}
+.nav-link svg{width:20px;height:20px;margin-right:12px}
+.main-content{margin-left:260px;padding:32px}
+.progress-bar-container{background:var(--bg-dark);border-radius:8px;height:12px;overflow:hidden}
+.progress-bar{height:100%;width:0;background:linear-gradient(to right,var(--accent-start),var(--accent-end));border-radius:8px;transition:width .5s ease-in-out;position:relative;overflow:hidden}
+.progress-bar::after{content:'';position:absolute;top:0;left:-100%;width:100%;height:100%;background:rgba(255,255,255,.2);animation:shimmer 2s infinite}
+@keyframes shimmer{0%{left:-100%}100%{left:100%}}
+.scan-item{padding:16px;background:var(--bg-dark);border-left:3px solid var(--border-color);border-radius:6px;margin-bottom:12px;transition:all .2s}
+.scan-item.active{border-left-color:var(--accent-end);background:rgba(0,247,255,.05)}
+.scan-item.completed{border-left-color:var(--green);background:rgba(52,211,153,.05)}
+.status-dot{width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:12px}
+.status-dot.waiting{background:var(--text-muted)}
+.status-dot.active{background:var(--accent-end);box-shadow:0 0 8px var(--accent-end);animation:pulse 1.5s infinite}
+.status-dot.completed{background:var(--green)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div>
+<a href="index.html" class="logo gradient-text" style="text-decoration:none;display:block;margin-bottom:40px">WEBGUARD</a>
+<nav>
+<a href="index.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+Dashboard
+</a>
+<a href="new-scan.html" class="nav-link active">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+Scanning
+</a>
+<a href="#" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+Reports
+</a>
+</nav>
+</div>
+<div class="text-gray-500 text-xs">
+<p>&copy; 2026 WebGuard</p>
+<p class="mt-1">v1.0.0</p>
+</div>
+</aside>
+
+<main class="main-content">
+<h1 class="text-3xl font-bold text-white mb-8">Scan in Progress</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2">
+<div class="card p-6">
+<div class="mb-6">
+<div class="flex justify-between items-center mb-3">
+<h2 class="text-xl font-semibold text-white">Scanning <span id="scanTargetUrl" class="gradient-text font-mono"></span></h2>
+<span id="overallProgressText" class="text-2xl font-mono font-bold gradient-text">0%</span>
+</div>
+<div class="progress-bar-container">
+<div id="overallProgressBar" class="progress-bar" style="width:0%"></div>
+</div>
+</div>
+
+<div class="mb-4">
+<h3 class="text-lg font-semibold text-white mb-3">Active Modules</h3>
+<div id="modulesProgressList">
+<!-- Module progress items will be populated by JS -->
+</div>
+</div>
+
+<div class="flex justify-between items-center text-gray-400 text-sm">
+<span>Duration: <span id="scanDuration" class="font-mono text-white">00:00</span></span>
+</div>
+</div>
+</div>
+
+<div class="lg:col-span-1">
+<div class="card p-6">
+<h2 class="text-xl font-semibold text-white mb-4">Scan Information</h2>
+<div class="mb-6">
+<p class="text-sm text-gray-400 mb-2">Report ID</p>
+<p id="reportId" class="text-2xl font-mono font-bold gradient-text">#LOADING</p>
+</div>
+<div class="mb-6">
+<p class="text-sm text-gray-400 mb-3">Selected Modules</p>
+<div id="moduleList" class="space-y-2">
+<!-- Module list will be populated by JS -->
+</div>
+</div>
+<div class="flex gap-3">
+<button class="btn-secondary">Deel rapport</button>
+<button class="btn-primary">Rapport opslaan</button>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+const MODULE_NAMES={
+'subdomain':'Subdomain Discovery',
+'dns_whois':'DNS & Whois',
+'security_headers':'Security Headers',
+'cookie_security':'Cookie Security',
+'port_scan':'Port Scan',
+'dir_brute':'Directory Brute',
+'sql_injection':'SQL Injection',
+'xss_engine':'XSS Scanner',
+'whatruns':'Tech Stack'
+};
+
+const scanTarget=localStorage.getItem('scanTarget')||'Unknown';
+const selectedModules=JSON.parse(localStorage.getItem('selectedModules')||'[]');
+const reportId='#'+Math.random().toString(36).substring(2,8).toUpperCase();
+
+document.getElementById('scanTargetUrl').textContent=scanTarget;
+document.getElementById('reportId').textContent=reportId;
+
+// Render module list
+const moduleList=document.getElementById('moduleList');
+selectedModules.forEach(moduleId=>{
+const div=document.createElement('div');
+div.className='text-sm bg-gray-800 px-3 py-2 rounded border border-gray-700 font-mono';
+div.textContent=MODULE_NAMES[moduleId]||moduleId;
+moduleList.appendChild(div);
+});
+
+// Render progress list
+const progressList=document.getElementById('modulesProgressList');
+selectedModules.forEach(moduleId=>{
+const div=document.createElement('div');
+div.className='scan-item';
+div.id=`module-progress-${moduleId}`;
+div.innerHTML=`
+<div class="flex items-center justify-between">
+<div class="flex items-center">
+<span class="status-dot waiting"></span>
+<span class="text-gray-300">${MODULE_NAMES[moduleId]||moduleId}</span>
+</div>
+<span class="font-mono text-sm text-gray-500" id="module-status-${moduleId}">Waiting...</span>
+</div>
+`;
+progressList.appendChild(div);
+});
+
+// Run actual scans
+let scanStartTime=Date.now();
+localStorage.setItem('scanTimestamp',new Date().toISOString());
+let completedModules=0;
+const totalModules=selectedModules.length;
+let moduleProgress={};
+let moduleResults={};
+
+selectedModules.forEach(moduleId=>{
+moduleProgress[moduleId]={status:'waiting',percentage:0};
+});
+
+async function runModule(moduleId){
+moduleProgress[moduleId].status='active';
+document.getElementById(`module-progress-${moduleId}`).classList.add('active');
+document.querySelector(`#module-progress-${moduleId} .status-dot`).classList.replace('waiting','active');
+document.getElementById(`module-status-${moduleId}`).textContent='Scanning...';
+
+try{
+let result;
+const targetInfo=JSON.parse(localStorage.getItem('targetInfo')||'{}');
+
+if(moduleId==='port_scan'){
+const response=await fetch('/api/scan/port-scan',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+}else if(moduleId==='dns_whois'){
+const response=await fetch('/api/scan/dns-whois',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+}else if(moduleId==='subdomain'){
+const response=await fetch('/api/scan/subdomain',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+}else if(moduleId==='security_headers'){
+const response=await fetch('/api/scan/security-headers',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+}else if(moduleId==='cookie_security'){
+const response=await fetch('/api/scan/cookie-security',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+}else if(moduleId==='dir_brute'){
+const response=await fetch('/api/scan/directory-bruteforce',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+}else if(moduleId==='whatruns'){
+document.getElementById(`module-status-${moduleId}`).textContent='Detecting technologies...';
+const response=await fetch('/api/scan/tech-stack',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+if(result.summary&&result.summary.vulnerability_count>0){
+document.getElementById(`module-status-${moduleId}`).textContent=`Found ${result.summary.vulnerability_count} CVE(s)!`;
+await new Promise(resolve=>setTimeout(resolve,1000));
+}
+}else if(moduleId==='xss_engine'){
+document.getElementById(`module-status-${moduleId}`).textContent='Testing XSS vectors...';
+const response=await fetch('/api/scan/xss',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+if(result.summary&&result.summary.total_found>0){
+document.getElementById(`module-status-${moduleId}`).textContent=`Found ${result.summary.total_found} XSS!`;
+await new Promise(resolve=>setTimeout(resolve,1000));
+}
+}else if(moduleId==='sql_injection'){
+document.getElementById(`module-status-${moduleId}`).textContent='Testing SQL injection...';
+const response=await fetch('/api/scan/sql-injection',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({
+target:scanTarget,
+ip:targetInfo.ip
+})
+});
+result=await response.json();
+if(result.summary&&result.summary.total_found>0){
+document.getElementById(`module-status-${moduleId}`).textContent=`Found ${result.summary.total_found} SQLi!`;
+await new Promise(resolve=>setTimeout(resolve,1000));
+}
+}else{
+await new Promise(resolve=>setTimeout(resolve,2000));
+result={message:'Module not yet implemented'};
+}
+
+moduleResults[moduleId]=result;
+moduleProgress[moduleId].status='completed';
+document.getElementById(`module-progress-${moduleId}`).classList.remove('active');
+document.getElementById(`module-progress-${moduleId}`).classList.add('completed');
+document.querySelector(`#module-progress-${moduleId} .status-dot`).classList.replace('active','completed');
+document.getElementById(`module-status-${moduleId}`).textContent='Completed';
+
+completedModules++;
+const totalProgress=(completedModules/totalModules)*100;
+document.getElementById('overallProgressBar').style.width=`${totalProgress}%`;
+document.getElementById('overallProgressText').textContent=`${Math.floor(totalProgress)}%`;
+
+if(completedModules===totalModules){
+const targetInfo=JSON.parse(localStorage.getItem('targetInfo')||'{}');
+const scanReport={
+reportId:reportId,
+target:scanTarget,
+timestamp:new Date().toISOString(),
+modules:selectedModules,
+results:moduleResults,
+targetInfo:targetInfo
+};
+
+localStorage.setItem('reportId',reportId);
+localStorage.setItem('moduleResults',JSON.stringify(moduleResults));
+
+const reports=JSON.parse(localStorage.getItem('scanReports')||'[]');
+reports.unshift(scanReport);
+if(reports.length>20)reports.pop();
+localStorage.setItem('scanReports',JSON.stringify(reports));
+
+setTimeout(()=>{
+window.location.href='results.html';
+},1000);
+}
+}catch(err){
+console.error('Module error:',err);
+moduleProgress[moduleId].status='completed';
+document.getElementById(`module-status-${moduleId}`).textContent='Error';
+completedModules++;
+}
+}
+
+const scanInterval=setInterval(()=>{
+const elapsed=Math.floor((Date.now()-scanStartTime)/1000);
+document.getElementById('scanDuration').textContent=formatTime(elapsed);
+},500);
+
+(async()=>{
+for(const moduleId of selectedModules){
+await runModule(moduleId);
+}
+clearInterval(scanInterval);
+})();
+
+function formatTime(seconds){
+const mins=Math.floor(seconds/60);
+const secs=seconds%60;
+return `${String(mins).padStart(2,'0')}:${String(secs).padStart(2,'0')}`;
+}
+</script>
+</body>
+</html>
+

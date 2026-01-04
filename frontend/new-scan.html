@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>New Scan - WebGuard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg-dark:#0d1117;--bg-card:#161b22;--border-color:#30363d;--text-light:#c9d1d9;--text-muted:#8b949e;--accent-start:#00f7ff;--accent-end:#00e0ff;--green:#34d399}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg-dark);color:var(--text-light);overflow-x:hidden;margin:0}
+.font-mono{font-family:'JetBrains Mono',monospace}
+.gradient-text{background-image:linear-gradient(to right,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.input-field{background:var(--bg-dark);border:1px solid var(--border-color);color:var(--text-light);padding:12px 16px;border-radius:8px;transition:all .2s;width:100%;position:relative}
+.input-field:focus{outline:none;border-color:var(--accent-end);box-shadow:0 0 0 3px rgba(0,247,255,.2)}
+.autocomplete-dropdown{position:absolute;top:100%;left:0;right:0;background:var(--bg-card);border:1px solid var(--border-color);border-top:none;border-radius:0 0 8px 8px;max-height:200px;overflow-y:auto;z-index:100;margin-top:-8px}
+.autocomplete-item{padding:12px 16px;cursor:pointer;transition:all .2s;font-family:'JetBrains Mono',monospace;font-size:14px;color:var(--text-light);border-bottom:1px solid var(--border-color)}
+.autocomplete-item:last-child{border-bottom:none}
+.autocomplete-item:hover{background:var(--bg-dark);color:var(--accent-end)}
+.btn-primary{background:linear-gradient(to right,var(--accent-start),var(--accent-end));color:var(--bg-dark);font-weight:700;padding:12px 24px;border-radius:8px;transition:all .2s;box-shadow:0 4px 12px rgba(0,247,255,.2);border:none;cursor:pointer;width:100%}
+.btn-primary:hover{opacity:.9;box-shadow:0 6px 16px rgba(0,247,255,.3)}
+.btn-secondary{background:var(--bg-card);color:var(--text-light);border:1px solid var(--border-color);padding:10px 20px;border-radius:8px;transition:all .2s;cursor:pointer}
+.btn-secondary:hover{border-color:var(--accent-end);color:var(--accent-end)}
+.btn-success{background:var(--green);color:var(--bg-dark);font-weight:700;padding:12px 24px;border-radius:8px;transition:all .2s;border:none;cursor:pointer;flex:1}
+.btn-success:hover{opacity:.9}
+.btn-cancel{background:var(--bg-card);color:var(--text-light);border:1px solid var(--border-color);padding:12px 24px;border-radius:8px;transition:all .2s;cursor:pointer;flex:1}
+.btn-cancel:hover{border-color:var(--text-muted);background:var(--bg-dark)}
+.sidebar{width:260px;background:#0a0e14;height:100vh;position:fixed;left:0;top:0;border-right:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:24px}
+.logo{font-size:24px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:opacity .2s}
+.logo:hover{opacity:.8}
+.nav-link{display:flex;align-items:center;padding:12px 16px;color:var(--text-muted);text-decoration:none;border-radius:8px;transition:all .2s;margin-bottom:8px}
+.nav-link:hover,.nav-link.active{background:var(--bg-card);color:var(--text-light)}
+.nav-link svg{width:20px;height:20px;margin-right:12px}
+.main-content{margin-left:260px;padding:32px}
+.module-box{display:flex;align-items:flex-start;padding:16px;background:var(--bg-dark);border:1px solid var(--border-color);border-radius:8px;cursor:pointer;transition:all .2s}
+.module-box:hover{border-color:var(--accent-end);background:var(--bg-card)}
+.module-box input{width:18px;height:18px;accent-color:var(--green);cursor:pointer;margin-right:12px;margin-top:2px;flex-shrink:0}
+.module-box input:disabled{opacity:.5;cursor:not-allowed}
+.module-box label{flex:1;cursor:pointer}
+.module-name{font-weight:600;font-size:14px;color:var(--text-light);margin-bottom:4px}
+.module-desc{font-size:12px;color:var(--text-muted)}
+.hidden{display:none}
+.modal-overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:1000;backdrop-filter:blur(4px)}
+.modal{background:var(--bg-card);border:1px solid var(--border-color);border-radius:16px;max-width:600px;width:90%;padding:32px;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.spinner{border:3px solid var(--border-color);border-top:3px solid var(--accent-end);border-radius:50%;width:24px;height:24px;animation:spin 1s linear infinite;display:inline-block;margin-right:12px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div>
+<a href="index.html" class="logo gradient-text" style="text-decoration:none;display:block;margin-bottom:40px">WEBGUARD</a>
+<nav>
+<a href="index.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+Dashboard
+</a>
+<a href="new-scan.html" class="nav-link active">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+New Scan
+</a>
+<a href="reports.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+Reports
+</a>
+</nav>
+</div>
+<div class="text-gray-500 text-xs">
+<p>&copy; 2026 WebGuard</p>
+<p class="mt-1">v1.0.0</p>
+</div>
+</aside>
+
+<!-- Disclaimer Modal -->
+<div id="disclaimerModal" class="modal-overlay hidden">
+<div class="modal">
+<h2 class="text-2xl font-bold text-white mb-4">Disclaimer</h2>
+<div class="text-gray-400 leading-relaxed mb-6 space-y-3">
+<p>U dient het volgende te bevestigen:</p>
+<ul class="list-disc list-inside space-y-2 ml-4">
+<li>U heeft expliciete <strong class="text-white">toestemming van de eigenaar</strong> om deze target te scannen</li>
+<li>U bent zich bewust dat ongeautoriseerde scans <strong class="text-white">illegaal</strong> kunnen zijn</li>
+<li>Deze tool is uitsluitend bedoeld voor <strong class="text-white">educatieve doeleinden</strong> en ethisch gebruik</li>
+</ul>
+<p class="mt-4 text-sm border-l-4 border-yellow-500 pl-4 py-2 bg-yellow-900 bg-opacity-20">
+<strong class="text-yellow-400">Waarschuwing:</strong><br> Gebruik deze tool alleen op sites waarvoor u expliciete toestemming heeft.
+</p>
+</div>
+<div class="flex gap-4">
+    <button id="acceptDisclaimer" class="btn-success">Ja, ik heb toestemming</button>
+    <button id="cancelDisclaimer" class="btn-cancel">Annuleer</button>
+</div>
+</div>
+</div>
+
+<main class="main-content">
+<h1 class="text-3xl font-bold text-white mb-8">New Scan</h1>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2">
+<div id="targetInputCard" class="card p-6 mb-6">
+<h2 class="text-xl font-semibold text-white mb-4">Target Configuration</h2>
+<form id="targetForm" class="space-y-4">
+<div style="position:relative">
+<label for="targetUrlInput" class="block text-sm font-medium text-gray-400 mb-2">Target URL / Domain</label>
+<input type="url" id="targetUrlInput" class="input-field" placeholder="https://example.com" required autocomplete="off">
+<div id="autocompleteDropdown" class="autocomplete-dropdown hidden"></div>
+</div>
+<button type="submit" class="btn-primary">Set Target</button>
+</form>
+</div>
+
+<div id="scanOptionsCard" class="card p-6 hidden">
+<div class="flex justify-between items-center mb-6">
+<div>
+<h2 class="text-xl font-semibold text-white">Scan Configuration</h2>
+<p class="text-sm text-gray-400 mt-1">Target: <span id="displayTargetUrl" class="gradient-text font-mono"></span></p>
+</div>
+<button id="changeTargetBtn" class="btn-secondary">Change Target</button>
+</div>
+
+<div class="mb-6 p-4 bg-green-900 bg-opacity-20 border border-green-700 rounded-lg">
+<label class="flex items-center cursor-pointer">
+<input type="checkbox" id="fullScanToggle" class="form-checkbox h-5 w-5 rounded border-gray-600 accent-color-green-500">
+<div class="ml-3">
+<span class="text-lg font-semibold text-green-400">FULL SCAN</span>
+<p class="text-gray-400 text-sm">Selects all modules for comprehensive audit</p>
+</div>
+</label>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 gap-3 mb-6" id="scanModules">
+<!-- Modules will be populated by JS -->
+</div>
+
+<button id="startScanBtn" class="btn-primary">Start Scan</button>
+</div>
+</div>
+
+<div class="lg:col-span-1">
+<div id="targetInfoCard" class="card p-6">
+<h2 class="text-xl font-semibold text-white mb-4">Target Information</h2>
+<div id="targetInfoContent">
+<div class="flex items-center justify-center py-12 text-gray-500">
+<p>Enter a target to view information</p>
+</div>
+</div>
+<div id="targetInfoLoading" class="hidden">
+<div class="flex items-center justify-center py-12">
+<div class="spinner"></div>
+<span class="text-gray-400">Gathering target information...</span>
+</div>
+</div>
+<div id="targetInfoData" class="hidden space-y-3 text-gray-400 text-sm">
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>IP Address</span>
+<span id="targetIp" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>Server</span>
+<span id="targetServer" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>Status</span>
+<span id="targetStatus" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>Location</span>
+<span id="targetLocation" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between">
+<span>Response Time</span>
+<span id="targetResponseTime" class="font-mono text-white">-</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+const SCAN_MODULES=[
+{id:'subdomain',name:'Subdomain Discovery',desc:'Find all subdomains',default:true},
+{id:'dns_whois',name:'DNS & Whois',desc:'Domain registration info',default:true},
+{id:'security_headers',name:'Security Headers',desc:'HTTP security analysis',default:true},
+{id:'cookie_security',name:'Cookie Security',desc:'Cookie attribute check',default:false},
+{id:'port_scan',name:'Port Scan',desc:'Open ports & services',default:false},
+{id:'dir_brute',name:'Directory Brute',desc:'Hidden paths discovery',default:false},
+{id:'sql_injection',name:'SQL Injection',desc:'Database vulnerability test',default:false},
+{id:'xss_engine',name:'XSS Scanner',desc:'Cross-site scripting test',default:false},
+{id:'whatruns',name:'Tech Stack',desc:'Technology detection',default:false}
+];
+
+let currentTarget='';
+const CACHE_KEY='webguard_target_history';
+const MAX_HISTORY=10;
+
+function getTargetHistory(){
+try{
+return JSON.parse(localStorage.getItem(CACHE_KEY)||'[]');
+}catch{
+return[];
+}
+}
+
+function addToTargetHistory(url){
+let history=getTargetHistory();
+history=history.filter(item=>item!==url);
+history.unshift(url);
+if(history.length>MAX_HISTORY)history=history.slice(0,MAX_HISTORY);
+localStorage.setItem(CACHE_KEY,JSON.stringify(history));
+}
+
+function showAutocomplete(value){
+const dropdown=document.getElementById('autocompleteDropdown');
+const history=getTargetHistory();
+if(!value||history.length===0){
+dropdown.classList.add('hidden');
+return;
+}
+const filtered=history.filter(url=>url.toLowerCase().includes(value.toLowerCase()));
+if(filtered.length===0){
+dropdown.classList.add('hidden');
+return;
+}
+dropdown.innerHTML='';
+filtered.forEach(url=>{
+const item=document.createElement('div');
+item.className='autocomplete-item';
+item.textContent=url;
+item.onclick=()=>{
+document.getElementById('targetUrlInput').value=url;
+dropdown.classList.add('hidden');
+};
+dropdown.appendChild(item);
+});
+dropdown.classList.remove('hidden');
+}
+
+document.getElementById('targetUrlInput').addEventListener('input',(e)=>{
+showAutocomplete(e.target.value);
+});
+
+document.getElementById('targetUrlInput').addEventListener('focus',(e)=>{
+if(e.target.value)showAutocomplete(e.target.value);
+});
+
+document.addEventListener('click',(e)=>{
+if(!e.target.closest('#targetForm')){
+document.getElementById('autocompleteDropdown').classList.add('hidden');
+}
+});
+
+function renderScanModules(){
+const container=document.getElementById('scanModules');
+container.innerHTML='';
+SCAN_MODULES.forEach(module=>{
+const div=document.createElement('div');
+div.className='module-box';
+div.innerHTML=`
+<input type="checkbox" id="scan-${module.id}" ${module.default?'checked':''}>
+<label for="scan-${module.id}" class="cursor-pointer flex-1">
+<div class="module-name">${module.name}</div>
+<div class="module-desc">${module.desc}</div>
+</label>
+`;
+div.onclick=(e)=>{
+if(e.target.tagName!=='INPUT'){
+const checkbox=div.querySelector('input[type="checkbox"]');
+if(!checkbox.disabled){
+checkbox.checked=!checkbox.checked;
+}
+}
+};
+container.appendChild(div);
+});
+}
+
+// Target form submission - show disclaimer modal
+document.getElementById('targetForm').addEventListener('submit',(e)=>{
+e.preventDefault();
+currentTarget=document.getElementById('targetUrlInput').value.trim();
+if(currentTarget){
+document.getElementById('disclaimerModal').classList.remove('hidden');
+}
+});
+
+// Cancel disclaimer
+document.getElementById('cancelDisclaimer').addEventListener('click',()=>{
+document.getElementById('disclaimerModal').classList.add('hidden');
+currentTarget='';
+});
+
+// Accept disclaimer - fetch target info
+document.getElementById('acceptDisclaimer').addEventListener('click',async()=>{
+document.getElementById('disclaimerModal').classList.add('hidden');
+document.getElementById('displayTargetUrl').textContent=currentTarget;
+localStorage.setItem('scanTarget',currentTarget);
+
+// Show loading state
+document.getElementById('targetInfoContent').classList.add('hidden');
+document.getElementById('targetInfoLoading').classList.remove('hidden');
+
+// Fetch target information from backend
+const success=await fetchTargetInfo(currentTarget);
+
+// Only show scan options if target info was successfully retrieved
+if(success){
+addToTargetHistory(currentTarget);
+document.getElementById('targetInputCard').classList.add('hidden');
+document.getElementById('scanOptionsCard').classList.remove('hidden');
+renderScanModules();
+}
+});
+
+async function fetchTargetInfo(target){
+try{
+// Call backend API to fetch real target information
+const response=await fetch('/api/target-info',{
+method:'POST',
+headers:{'Content-Type':'application/json'},
+body:JSON.stringify({url:target})
+});
+
+if(!response.ok){
+const errorData=await response.json();
+throw new Error(errorData.error||'Failed to fetch target information');
+}
+
+const data=await response.json();
+
+// Show target information
+document.getElementById('targetInfoLoading').classList.add('hidden');
+document.getElementById('targetInfoData').classList.remove('hidden');
+
+// Populate with real data from backend
+document.getElementById('targetIp').textContent=data.ip||'N/A';
+document.getElementById('targetServer').textContent=data.server||'Unknown';
+document.getElementById('targetResponseTime').textContent=data.response_time||'N/A';
+
+// Location with flag
+if(data.country_code){
+document.getElementById('targetLocation').innerHTML=`<span style="display:inline-flex;align-items:center;gap:6px"><img src="https://flagsapi.com/${data.country_code}/flat/24.png" style="width:24px;height:auto">${data.location||'Unknown'}</span>`;
+}else{
+document.getElementById('targetLocation').textContent=data.location||'Unknown';
+}
+
+// Status with color coding
+const statusEl=document.getElementById('targetStatus');
+if(data.status==='Online'){
+statusEl.innerHTML='<span class="text-green-400">Online</span>';
+}else if(data.status==='Timeout'){
+statusEl.innerHTML='<span class="text-yellow-400">Timeout</span>';
+}else if(data.status==='Degraded'){
+statusEl.innerHTML='<span class="text-orange-400">Degraded</span>';
+}else{
+statusEl.innerHTML='<span class="text-red-400">Offline</span>';
+}
+
+// Save target info to localStorage for results page
+localStorage.setItem('targetInfo',JSON.stringify(data));
+
+return true;
+
+}catch(error){
+// Hide loading, show error
+document.getElementById('targetInfoLoading').classList.add('hidden');
+document.getElementById('targetInfoContent').classList.remove('hidden');
+document.getElementById('targetInfoContent').innerHTML=`
+<div class="text-center py-8">
+<p class="text-red-400 mb-2">Failed to fetch target information</p>
+<p class="text-gray-500 text-sm">${error.message}</p>
+<button onclick="location.reload()" class="btn-secondary mt-4" style="width:auto;padding:8px 16px">Try Again</button>
+</div>
+`;
+
+// Prevent module selection
+document.getElementById('scanOptionsCard').classList.add('hidden');
+document.getElementById('targetInputCard').classList.remove('hidden');
+
+return false;
+}
+}
+
+document.getElementById('changeTargetBtn').addEventListener('click',()=>{
+document.getElementById('targetInputCard').classList.remove('hidden');
+document.getElementById('scanOptionsCard').classList.add('hidden');
+document.getElementById('targetUrlInput').value=currentTarget;
+
+// Reset target info card
+document.getElementById('targetInfoData').classList.add('hidden');
+document.getElementById('targetInfoContent').classList.remove('hidden');
+});
+
+document.getElementById('fullScanToggle').addEventListener('change',(e)=>{
+const isFullScan=e.target.checked;
+const moduleCheckboxes=document.querySelectorAll('#scanModules input[type="checkbox"]');
+moduleCheckboxes.forEach(checkbox=>{
+checkbox.checked=isFullScan;
+checkbox.disabled=isFullScan;
+});
+});
+
+document.getElementById('startScanBtn').addEventListener('click',()=>{
+const selectedModules=Array.from(document.querySelectorAll('#scanModules input[type="checkbox"]:checked'))
+.map(cb=>cb.id.replace('scan-',''));
+if(selectedModules.length===0){
+alert('Please select at least one scan module');
+return;
+}
+localStorage.setItem('selectedModules',JSON.stringify(selectedModules));
+window.location.href='scanning.html';
+});
+</script>
+</body>
+</html>

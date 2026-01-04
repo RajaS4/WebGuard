@@ -1,0 +1,1390 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scan Results - WebGuard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg-dark:#0d1117;--bg-card:#161b22;--border-color:#30363d;--text-light:#c9d1d9;--text-muted:#8b949e;--accent-start:#00f7ff;--accent-end:#00e0ff;--green:#34d399;--red:#ef4444;--yellow:#facc15;--orange:#fb923c}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg-dark);color:var(--text-light);overflow-x:hidden;margin:0}
+.font-mono{font-family:'JetBrains Mono',monospace}
+.gradient-text{background-image:linear-gradient(to right,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn-primary{background:linear-gradient(to right,var(--accent-start),var(--accent-end));color:var(--bg-dark);font-weight:700;padding:12px 24px;border-radius:8px;transition:all .2s;box-shadow:0 4px 12px rgba(0,247,255,.2);border:none;cursor:pointer;flex:1;text-decoration:none;display:inline-block;text-align:center}
+.btn-primary:hover{opacity:.9}
+.btn-secondary{background:var(--bg-card);color:var(--text-light);border:1px solid var(--border-color);padding:12px 24px;border-radius:8px;transition:all .2s;cursor:pointer;flex:1;text-decoration:none;display:inline-block;text-align:center}
+.btn-secondary:hover{border-color:var(--accent-end);color:var(--accent-end)}
+.sidebar{width:260px;background:#0a0e14;height:100vh;position:fixed;left:0;top:0;border-right:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:24px}
+.logo{font-size:24px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:opacity .2s}
+.logo:hover{opacity:.8}
+.nav-link{display:flex;align-items:center;padding:12px 16px;color:var(--text-muted);text-decoration:none;border-radius:8px;transition:all .2s;margin-bottom:8px}
+.nav-link:hover,.nav-link.active{background:var(--bg-card);color:var(--text-light)}
+.nav-link svg{width:20px;height:20px;margin-right:12px}
+.main-content{margin-left:260px;padding:32px}
+.vulnerability-card{border-top:4px solid currentColor}
+.vulnerability-card.critical{color:var(--red)}
+.vulnerability-card.high{color:var(--orange)}
+.vulnerability-card.medium{color:var(--yellow)}
+.badge-critical{background:var(--red);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.badge-high{background:var(--orange);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.badge-medium{background:var(--yellow);color:#000;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.badge-low{background:var(--green);color:#fff;padding:4px 10px;border-radius:6px;font-size:11px;font-weight:700}
+.rotate-180{transform:rotate(180deg)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div>
+<a href="index.html" class="logo gradient-text" style="text-decoration:none;display:block;margin-bottom:40px">WEBGUARD</a>
+<nav>
+<a href="index.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+Dashboard
+</a>
+<a href="new-scan.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+New Scan
+</a>
+<a href="#" class="nav-link active">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+Reports
+</a>
+</nav>
+</div>
+<div class="text-gray-500 text-xs">
+<p>&copy; 2026 WebGuard</p>
+<p class="mt-1">v1.0.0</p>
+</div>
+</aside>
+
+<main class="main-content">
+<div class="mb-8">
+<div class="flex justify-between items-start">
+<div>
+<h1 class="text-3xl font-bold text-white mb-2">Scan Results</h1>
+<p class="text-gray-400">Target: <span id="resultsTargetUrl" class="gradient-text font-mono"></span></p>
+</div>
+<div class="text-right">
+<p class="text-sm text-gray-500">Report ID</p>
+<p id="reportIdDisplay" class="text-xl font-mono font-bold gradient-text">#XXXXXX</p>
+</div>
+</div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+<div class="lg:col-span-2">
+<div id="moduleResultsContainer">
+<!-- Module results will be dynamically loaded here -->
+</div>
+</div>
+
+<div class="lg:col-span-1">
+<div class="card p-6 mb-6">
+<h2 class="text-xl font-semibold text-white mb-4">Scan Information</h2>
+<div class="mb-4">
+<p class="text-sm text-gray-400 mb-2">Report ID</p>
+<p id="reportId" class="text-2xl font-mono font-bold gradient-text">#XXXXXX</p>
+</div>
+<div class="mb-4">
+<p class="text-sm text-gray-400 mb-2">Total Runtime</p>
+<p id="totalRuntime" class="text-xl font-mono font-bold text-white">Calculating...</p>
+</div>
+<div class="mb-6">
+<p class="text-sm text-gray-400 mb-3">Scanned Modules</p>
+<div id="moduleList" class="space-y-2">
+<!-- Module list with findings will be populated by JS -->
+</div>
+</div>
+<div class="flex gap-3">
+<button class="btn-secondary">Deel rapport</button>
+<button class="btn-primary">Rapport opslaan</button>
+</div>
+</div>
+
+<div class="card p-6">
+<h2 class="text-xl font-semibold text-white mb-4">Target Information</h2>
+<div id="targetInfoData" class="space-y-3 text-gray-400 text-sm">
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>IP Address</span>
+<span id="targetIp" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>Server</span>
+<span id="targetServer" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>Status</span>
+<span id="targetStatus" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between border-b border-gray-700 pb-2">
+<span>Location</span>
+<span id="targetLocation" class="font-mono text-white">-</span>
+</div>
+<div class="flex justify-between">
+<span>Response Time</span>
+<span id="targetResponseTime" class="font-mono text-white">-</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+
+<script>
+const MODULE_NAMES={
+'subdomain':'Subdomain Discovery',
+'dns_whois':'DNS & Whois',
+'security_headers':'Security Headers',
+'cookie_security':'Cookie Security',
+'port_scan':'Port Scan',
+'dir_brute':'Directory Brute',
+'sql_injection':'SQL Injection',
+'xss_engine':'XSS Scanner',
+'whatruns':'Tech Stack'
+};
+
+const scanTarget=localStorage.getItem('scanTarget')||'Unknown';
+const reportId=localStorage.getItem('reportId')||'#XXXXXX';
+const selectedModules=JSON.parse(localStorage.getItem('selectedModules')||'[]');
+const targetInfo=JSON.parse(localStorage.getItem('targetInfo')||'{}');
+const moduleResults=JSON.parse(localStorage.getItem('moduleResults')||'{}');
+
+// Calculate total scan duration
+const scanTimestamp=localStorage.getItem('scanTimestamp');
+let totalDuration='N/A';
+if(scanTimestamp){
+const startTime=new Date(scanTimestamp);
+const endTime=new Date();
+const durationMs=endTime-startTime;
+const seconds=Math.floor(durationMs/1000);
+const minutes=Math.floor(seconds/60);
+const secs=seconds%60;
+totalDuration=minutes>0?`${minutes}m ${secs}s`:`${secs}s`;
+}
+
+document.getElementById('resultsTargetUrl').textContent=scanTarget;
+document.getElementById('reportId').textContent=reportId;
+document.getElementById('reportIdDisplay').textContent=reportId;
+document.getElementById('totalRuntime').textContent=totalDuration;
+
+// Populate target information
+if(targetInfo.ip){
+document.getElementById('targetIp').textContent=targetInfo.ip;
+document.getElementById('targetServer').textContent=targetInfo.server||'Unknown';
+document.getElementById('targetResponseTime').textContent=targetInfo.response_time||'N/A';
+
+const statusEl=document.getElementById('targetStatus');
+if(targetInfo.status==='Online'){
+statusEl.innerHTML='<span class="text-green-400">Online</span>';
+}else if(targetInfo.status==='Timeout'){
+statusEl.innerHTML='<span class="text-yellow-400">Timeout</span>';
+}else if(targetInfo.status==='Degraded'){
+statusEl.innerHTML='<span class="text-orange-400">Degraded</span>';
+}else{
+statusEl.innerHTML='<span class="text-red-400">Offline</span>';
+}
+
+if(targetInfo.country_code){
+document.getElementById('targetLocation').innerHTML=`<span style="display:inline-flex;align-items:center;gap:6px"><img src="https://flagsapi.com/${targetInfo.country_code}/flat/24.png" style="width:24px;height:auto">${targetInfo.location||'Unknown'}</span>`;
+}else{
+document.getElementById('targetLocation').textContent=targetInfo.location||'Unknown';
+}
+}
+
+// Render module results
+const moduleResultsContainer=document.getElementById('moduleResultsContainer');
+
+if(!moduleResultsContainer){
+console.error('moduleResultsContainer not found!');
+}else{
+selectedModules.forEach(moduleId=>{
+const result=moduleResults[moduleId];
+if(!result)return;
+
+if(moduleId==='port_scan'){
+renderPortScanResults(result);
+}else if(moduleId==='dns_whois'){
+renderDnsWhoisResults(result);
+}else if(moduleId==='subdomain'){
+renderSubdomainResults(result);
+}else if(moduleId==='security_headers'){
+renderSecurityHeadersResults(result);
+}else if(moduleId==='cookie_security'){
+renderCookieSecurityResults(result);
+}else if(moduleId==='dir_brute'){
+renderDirectoryBruteforceResults(result);
+}else if(moduleId==='whatruns'){
+renderTechStackResults(result);
+}else if(moduleId==='xss_engine'){
+renderXSSResults(result);
+}else if(moduleId==='sql_injection'){
+renderSQLInjectionResults(result);
+}else{
+renderGenericModuleResult(moduleId,result);
+}
+});
+}
+
+function renderPortScanResults(result){
+const summary=result.summary||{};
+const ports=result.ports||[];
+
+// Count risk levels
+const riskCounts={critical:0,high:0,medium:0,low:0};
+ports.forEach(port=>{
+if(riskCounts.hasOwnProperty(port.risk)){
+riskCounts[port.risk]++;
+}
+});
+
+// Build risk counters HTML - only show non-zero
+const riskCountersHTML=[];
+if(riskCounts.critical>0){
+riskCountersHTML.push(`<div class="text-right"><p class="text-sm text-gray-400">Critical</p><p class="text-xl font-bold text-red-400">${riskCounts.critical}</p></div>`);
+}
+if(riskCounts.high>0){
+riskCountersHTML.push(`<div class="text-right"><p class="text-sm text-gray-400">High</p><p class="text-xl font-bold text-orange-400">${riskCounts.high}</p></div>`);
+}
+if(riskCounts.medium>0){
+riskCountersHTML.push(`<div class="text-right"><p class="text-sm text-gray-400">Medium</p><p class="text-xl font-bold text-yellow-400">${riskCounts.medium}</p></div>`);
+}
+if(riskCounts.low>0){
+riskCountersHTML.push(`<div class="text-right"><p class="text-sm text-gray-400">Low</p><p class="text-xl font-bold text-green-400">${riskCounts.low}</p></div>`);
+}
+
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('portScanContent').classList.toggle('hidden');document.getElementById('portScanChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">Port Scan Results</h2>
+<p class="text-sm text-gray-400">${ports.length} port${ports.length!==1?'s':''} detected</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-sm text-gray-400">Open</p>
+<p class="text-xl font-bold gradient-text">${ports.length}</p>
+</div>
+${riskCountersHTML.join('')}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="portScanChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="portScanContent" class="space-y-2">
+${ports.length>0?ports.map(port=>`
+<div class="border ${port.risk==='critical'?'border-red-700 bg-red-900':port.risk==='high'?'border-orange-700 bg-orange-900':port.risk==='medium'?'border-yellow-700 bg-yellow-900':'border-gray-700 bg-gray-800'} bg-opacity-10 rounded-lg p-4">
+<div class="flex justify-between items-start mb-2">
+<div>
+<span class="text-xl font-bold font-mono text-white">${port.port}</span>
+<span class="text-gray-400 ml-3">${port.service}</span>
+${port.version?`<span class="text-gray-500 ml-2 text-sm">v${port.version}</span>`:''}
+</div>
+<span class="badge-${port.risk}">${port.risk.toUpperCase()}</span>
+</div>
+${port.description?`<p class="text-sm text-gray-400 mb-2">${port.description}</p>`:''}
+${port.banner?`<div class="bg-gray-900 p-2 rounded text-xs text-gray-500 font-mono mb-2">${port.banner}</div>`:''}
+${port.vulnerabilities&&port.vulnerabilities.length>0?`
+<div class="mt-2 space-y-2">
+${port.vulnerabilities.map(v=>`
+<div class="bg-red-900 bg-opacity-20 border border-red-800 rounded p-2">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-2">
+<span class="badge-${v.severity}">${v.severity.toUpperCase()}</span>
+<span class="font-mono text-xs text-white">${v.cve}</span>
+</div>
+<a href="${v.link}" target="_blank" class="text-blue-400 hover:text-blue-300 text-xs">Info ↗</a>
+</div>
+<p class="text-xs text-gray-400">${v.desc}</p>
+</div>
+`).join('')}
+</div>
+`:''}
+</div>
+`).join(''):'<p class="text-center text-gray-500 py-4">No open ports found</p>'}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderDnsWhoisResults(result){
+const dnsChecks=result.dns_checks||{};
+const whois=result.whois;
+const domain=result.domain||'';
+
+// Calculate summary stats
+const successCount=result.summary?.success||0;
+const totalChecks=result.summary?.total_checks||0;
+const issues=(result.summary?.errors||0)+(result.summary?.warnings||0);
+
+// Categorize checks
+const categories=[
+{id:'email',name:'Email Security',icon:'<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>',keys:['spf_record','dmarc_record','dkim_records','mx_records']},
+{id:'dnssec',name:'DNS Security',icon:'<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>',keys:['dnssec','soa_record','nameservers']},
+{id:'connectivity',name:'Connectivity',icon:'<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>',keys:['a_record','aaaa_record']},
+{id:'txt',name:'TXT Records',icon:'<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>',keys:['txt_records']}
+];
+
+// Main DNS & WHOIS Card
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('dnsWhoisContent').classList.toggle('hidden')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">DNS & WHOIS Analysis</h2>
+<p class="text-sm text-gray-400">${domain}</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-sm text-gray-400">Score</p>
+<p class="text-xl font-bold gradient-text">${successCount}/${totalChecks}</p>
+</div>
+<div class="text-right">
+<p class="text-sm text-gray-400">Issues</p>
+<p class="text-xl font-bold ${issues>0?'text-red-400':'text-green-400'}">${issues}</p>
+</div>
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="dnsWhoisChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="dnsWhoisContent" class="space-y-3">
+${categories.map(cat=>{
+const checks=Object.entries(dnsChecks).filter(([key])=>cat.keys.includes(key));
+if(checks.length===0)return '';
+
+const catSuccess=checks.filter(([,c])=>c.status==='success').length;
+const catIssues=checks.filter(([,c])=>c.status==='error'||c.status==='warning').length;
+
+return `
+<div class="border border-gray-700 rounded-lg overflow-hidden">
+<div class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-800 hover:bg-opacity-30 transition-colors" onclick="document.getElementById('cat-${cat.id}').classList.toggle('hidden');document.getElementById('chevron-${cat.id}').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 text-cyan-400">${cat.icon}</div>
+<span class="text-white font-semibold">${cat.name}</span>
+</div>
+<div class="flex items-center gap-3">
+<span class="text-xs px-2 py-1 rounded-full ${catSuccess>0?'bg-green-900 text-green-400':'bg-gray-700 text-gray-400'}">${catSuccess} ✓</span>
+${catIssues>0?`<span class="text-xs px-2 py-1 rounded-full bg-red-900 text-red-400">${catIssues} ✗</span>`:''}
+<svg class="w-5 h-5 text-gray-400 transform transition-transform" id="chevron-${cat.id}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="cat-${cat.id}" class="hidden border-t border-gray-700 bg-gray-900 bg-opacity-30 p-4 space-y-2">
+${checks.map(([key,check])=>`
+<div class="flex items-start gap-2 p-3 rounded ${check.status==='success'?'bg-green-900 bg-opacity-10':check.status==='warning'?'bg-yellow-900 bg-opacity-10':'bg-red-900 bg-opacity-10'}">
+<span class="text-xl">${check.icon}</span>
+<div class="flex-1">
+<p class="text-sm font-semibold text-white">${check.title}</p>
+<p class="text-xs text-gray-400 mt-1">${check.message}</p>
+${check.advice?`<p class="text-xs text-gray-500 mt-1 italic">💡 ${check.advice}</p>`:''}
+${key==='txt_records'&&check.data&&Array.isArray(check.data)&&check.data.length>0?`
+<div class="mt-3 space-y-2">
+${check.data.map(txt=>`
+<div class="bg-gray-900 border ${txt.type==='warning'?'border-yellow-600':'border-gray-700'} rounded p-2">
+<p class="text-xs font-mono text-gray-300 break-all">${txt.record}</p>
+${txt.note?`<p class="text-xs text-yellow-400 mt-1">⚠️ ${txt.note}</p>`:''}
+</div>
+`).join('')}
+</div>
+`:''}
+</div>
+</div>
+`).join('')}
+</div>
+</div>
+`;
+}).join('')}
+
+${whois&&(whois.registrar||whois.created||whois.expires)?`
+<div class="border border-purple-700 rounded-lg overflow-hidden bg-purple-900 bg-opacity-10">
+<div class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-800 hover:bg-opacity-30 transition-colors" onclick="document.getElementById('cat-whois').classList.toggle('hidden');document.getElementById('chevron-whois').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 text-purple-400">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+</div>
+<span class="text-white font-semibold">📋 WHOIS Registry Data</span>
+</div>
+<div class="flex items-center gap-2">
+${whois.expires?`<span class="text-xs px-2 py-1 rounded-full ${new Date(whois.expires)>new Date()?'bg-green-900 text-green-400':'bg-red-900 text-red-400'}">${new Date(whois.expires)>new Date()?'Active':'Expired'}</span>`:''}
+<svg class="w-5 h-5 text-gray-400 transform transition-transform" id="chevron-whois" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="cat-whois" class="hidden border-t border-purple-700 bg-gray-900 bg-opacity-50 p-4">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+${whois.registrar?`
+<div class="bg-gray-800 bg-opacity-50 rounded p-3">
+<span class="text-xs text-gray-500 uppercase">Registrar</span>
+<p class="text-white font-semibold mt-1">${whois.registrar}</p>
+</div>
+`:''}
+${whois.created?`
+<div class="bg-gray-800 bg-opacity-50 rounded p-3">
+<span class="text-xs text-gray-500 uppercase">Created Date</span>
+<p class="text-white font-mono mt-1">${new Date(whois.created).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>
+<p class="text-xs text-gray-400 mt-1">${Math.floor((new Date()-new Date(whois.created))/(1000*60*60*24))} days ago</p>
+</div>
+`:''}
+${whois.expires?`
+<div class="bg-gray-800 bg-opacity-50 rounded p-3">
+<span class="text-xs text-gray-500 uppercase">Expires Date</span>
+<p class="text-white font-mono mt-1">${new Date(whois.expires).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>
+<p class="text-xs ${new Date(whois.expires)>new Date()?'text-green-400':'text-red-400'} mt-1">${new Date(whois.expires)>new Date()?`${Math.floor((new Date(whois.expires)-new Date())/(1000*60*60*24))} days remaining`:'Expired'}</p>
+</div>
+`:''}
+${whois.updated?`
+<div class="bg-gray-800 bg-opacity-50 rounded p-3">
+<span class="text-xs text-gray-500 uppercase">Last Updated</span>
+<p class="text-white font-mono mt-1">${new Date(whois.updated).toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p>
+<p class="text-xs text-gray-400 mt-1">${Math.floor((new Date()-new Date(whois.updated))/(1000*60*60*24))} days ago</p>
+</div>
+`:''}
+${whois.nameservers&&whois.nameservers.length>0?`
+<div class="bg-gray-800 bg-opacity-50 rounded p-3 md:col-span-2">
+<span class="text-xs text-gray-500 uppercase">Nameservers</span>
+<div class="flex flex-wrap gap-2 mt-2">
+${whois.nameservers.map(ns=>`<span class="text-xs bg-gray-700 text-gray-300 px-2 py-1 rounded font-mono">${ns}</span>`).join('')}
+</div>
+</div>
+`:''}
+${whois.status&&whois.status.length>0?`
+<div class="bg-gray-800 bg-opacity-50 rounded p-3 md:col-span-2">
+<span class="text-xs text-gray-500 uppercase">Domain Status</span>
+<div class="flex flex-wrap gap-2 mt-2">
+${whois.status.map(s=>`<span class="text-xs bg-blue-900 text-blue-300 px-2 py-1 rounded">${s}</span>`).join('')}
+</div>
+</div>
+`:''}
+</div>
+</div>
+</div>
+`:'<div class="border border-yellow-700 rounded-lg p-4 bg-yellow-900 bg-opacity-10"><p class="text-sm text-yellow-400">⚠️ WHOIS information not available for this domain</p></div>'}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderSubdomainResults(result){
+const directSubs=result.direct_subdomains||[];
+const deepSubs=result.deep_subdomains||[];
+const allSubs=[...directSubs,...deepSubs];
+
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('subdomainContent').classList.toggle('hidden');document.getElementById('subdomainChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-green-500 to-teal-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">Subdomain Discovery</h2>
+<p class="text-sm text-gray-400">${result.total_subdomains||0} subdomain${result.total_subdomains!==1?'s':''} found</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-right">
+<p class="text-sm text-gray-400">Total</p>
+<p class="text-xl font-bold gradient-text">${result.total_subdomains||0}</p>
+</div>
+<div class="text-right">
+<p class="text-sm text-gray-400">Direct</p>
+<p class="text-xl font-bold text-green-400">${directSubs.length}</p>
+</div>
+<div class="text-right">
+<p class="text-sm text-gray-400">Deep</p>
+<p class="text-xl font-bold text-blue-400">${deepSubs.length}</p>
+</div>
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="subdomainChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="subdomainContent" class="space-y-2">
+${allSubs.length>0?allSubs.map(sub=>{
+const hasValid=sub.valid_cert_count>0;
+const hasExpired=sub.expired_cert_count>0;
+return `
+<div class="border border-gray-700 rounded-lg overflow-hidden">
+<div class="flex justify-between items-center p-4 cursor-pointer hover:bg-gray-800 hover:bg-opacity-30 transition-colors" onclick="document.getElementById('sub-${sub.subdomain.replace(/\./g,'-')}').classList.toggle('hidden');document.getElementById('chevron-${sub.subdomain.replace(/\./g,'-')}').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3 flex-1 min-w-0">
+<div class="w-2 h-2 rounded-full ${hasValid?'bg-green-400':'bg-gray-600'}"></div>
+<span class="text-white font-mono text-sm truncate">${sub.subdomain}</span>
+</div>
+<div class="flex items-center gap-2 flex-shrink-0">
+${hasValid?`<span class="text-xs px-2 py-1 rounded-full bg-green-900 text-green-400">Valid</span>`:''}
+${hasExpired&&!hasValid?`<span class="text-xs px-2 py-1 rounded-full bg-red-900 text-red-400">Expired</span>`:''}
+<span class="text-xs text-gray-500">${sub.certificates.length} cert${sub.certificates.length!==1?'s':''}</span>
+<svg class="w-5 h-5 text-gray-400 transform transition-transform" id="chevron-${sub.subdomain.replace(/\./g,'-')}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="sub-${sub.subdomain.replace(/\./g,'-')}" class="hidden border-t border-gray-700 bg-gray-900 bg-opacity-30 p-4">
+<div class="space-y-3">
+${sub.certificates.map(cert=>{
+const validBadge=cert.is_valid?'<span class="text-xs px-2 py-1 rounded-full bg-green-900 text-green-400">✓ Valid</span>':'<span class="text-xs px-2 py-1 rounded-full bg-red-900 text-red-400">✗ Expired</span>';
+return `
+<div class="bg-gray-800 bg-opacity-50 rounded p-3 text-xs">
+<div class="flex justify-between items-start mb-2">
+<div class="flex-1">
+<p class="text-white font-semibold mb-1">Issuer</p>
+<p class="text-gray-400 font-mono text-xs break-all">${cert.issuer}</p>
+</div>
+${validBadge}
+</div>
+<div class="grid grid-cols-2 gap-2 mt-2">
+<div>
+<p class="text-gray-500">Valid From</p>
+<p class="text-gray-300 font-mono">${new Date(cert.not_before).toLocaleDateString()}</p>
+</div>
+<div>
+<p class="text-gray-500">Valid Until</p>
+<p class="text-gray-300 font-mono">${new Date(cert.not_after).toLocaleDateString()}</p>
+</div>
+</div>
+<div class="mt-2">
+<p class="text-gray-500">Serial Number</p>
+<p class="text-gray-400 font-mono text-xs break-all">${cert.serial}</p>
+</div>
+<a href="https://crt.sh/?id=${cert.id}" target="_blank" class="text-blue-400 hover:text-blue-300 text-xs mt-2 inline-block">View on crt.sh ↗</a>
+</div>
+`;
+}).join('')}
+</div>
+</div>
+</div>
+`;
+}).join(''):'<p class="text-center text-gray-500 py-4">No subdomains found</p>'}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderSecurityHeadersResults(result){
+const checks=result.checks||{};
+const summary=result.summary||{};
+
+const gradeColors={
+green:'from-green-500 to-green-600',
+blue:'from-blue-500 to-blue-600',
+yellow:'from-yellow-500 to-yellow-600',
+orange:'from-orange-500 to-orange-600',
+red:'from-red-500 to-red-600'
+};
+
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('securityHeadersContent').classList.toggle('hidden');document.getElementById('securityHeadersChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">Security Headers</h2>
+<p class="text-sm text-gray-400">${summary.total_checks||0} header checks</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+<div class="text-center">
+<div class="w-16 h-16 rounded-full bg-gradient-to-br ${gradeColors[summary.grade_color||'red']} flex items-center justify-center">
+<span class="text-2xl font-bold text-white">${summary.grade||'F'}</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-gray-400">Score</p>
+<p class="text-lg font-bold gradient-text">${summary.score||0}%</p>
+</div>
+${summary.passed>0?`<div class="text-right"><p class="text-xs text-gray-400">Passed</p><p class="text-lg font-bold text-green-400">${summary.passed}</p></div>`:''}
+${summary.warnings>0?`<div class="text-right"><p class="text-xs text-gray-400">Warnings</p><p class="text-lg font-bold text-yellow-400">${summary.warnings}</p></div>`:''}
+${summary.failed>0?`<div class="text-right"><p class="text-xs text-gray-400">Failed</p><p class="text-lg font-bold text-red-400">${summary.failed}</p></div>`:''}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="securityHeadersChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="securityHeadersContent" class="space-y-2">
+${Object.entries(checks).map(([key,check])=>{
+const statusBg=check.status==='success'?'bg-green-900 bg-opacity-10 border-green-700':
+check.status==='warning'?'bg-yellow-900 bg-opacity-10 border-yellow-700':
+check.status==='error'?'bg-red-900 bg-opacity-10 border-red-700':
+'bg-blue-900 bg-opacity-10 border-blue-600';
+
+return `
+<div class="border ${statusBg} rounded p-3">
+<div class="flex items-start gap-2">
+<span class="text-xl flex-shrink-0">${check.icon}</span>
+<div class="flex-1 min-w-0">
+<div class="flex justify-between items-start mb-1">
+<h4 class="text-sm font-semibold text-white">${check.header}</h4>
+<span class="text-xs px-2 py-0.5 rounded-full ${check.status==='success'?'bg-green-900 text-green-400':check.status==='warning'?'bg-yellow-900 text-yellow-400':check.status==='error'?'bg-red-900 text-red-400':'bg-blue-900 text-blue-400'}">${check.score}/10</span>
+</div>
+<p class="text-xs text-gray-400 mb-1">${check.message}</p>
+${check.value?`<div class="bg-gray-900 p-1.5 rounded text-xs font-mono text-gray-500 mb-1 break-all">${check.value}</div>`:''}
+<p class="text-xs text-gray-500 italic">💡 ${check.advice}</p>
+</div>
+</div>
+</div>
+`;
+}).join('')}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderCookieSecurityResults(result){
+const cookies=result.cookies||{};
+const summary=result.summary||{};
+const cookieList=Object.values(cookies);
+
+const gradeColors={
+green:'from-green-500 to-green-600',
+blue:'from-blue-500 to-blue-600',
+yellow:'from-yellow-500 to-yellow-600',
+orange:'from-orange-500 to-orange-600',
+red:'from-red-500 to-red-600'
+};
+
+const gradeColor=summary.score>=80?'green':summary.score>=60?'blue':summary.score>=40?'yellow':'red';
+
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('cookieSecurityContent').classList.toggle('hidden');document.getElementById('cookieSecurityChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-yellow-500 to-orange-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">Cookie Security</h2>
+<p class="text-sm text-gray-400">${summary.total_cookies||0} cookie${summary.total_cookies!==1?'s':''} analyzed</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+${summary.total_cookies>0?`
+<div class="text-center">
+<div class="w-16 h-16 rounded-full bg-gradient-to-br ${gradeColors[gradeColor]} flex items-center justify-center">
+<span class="text-2xl font-bold text-white">${summary.grade||'F'}</span>
+</div>
+</div>
+<div class="text-right">
+<p class="text-xs text-gray-400">Score</p>
+<p class="text-lg font-bold gradient-text">${summary.score||0}%</p>
+</div>
+<div class="text-right">
+<p class="text-xs text-gray-400">Session</p>
+<p class="text-lg font-bold text-blue-400">${summary.session_cookies||0}</p>
+</div>
+<div class="text-right">
+<p class="text-xs text-gray-400">Persistent</p>
+<p class="text-lg font-bold text-purple-400">${summary.persistent_cookies||0}</p>
+</div>
+`:`<p class="text-sm text-gray-400">No cookies detected</p>`}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="cookieSecurityChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="cookieSecurityContent" class="space-y-2">
+${cookieList.length>0?cookieList.map(cookie=>{
+const scoreColor=cookie.score>=8?'text-green-400':cookie.score>=6?'text-yellow-400':'text-red-400';
+const issueCount=cookie.issues.length;
+return `
+<div class="border ${issueCount>0?'border-red-700 bg-red-900':'border-green-700 bg-green-900'} bg-opacity-10 rounded p-3">
+<div class="flex justify-between items-start mb-2">
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="text-sm font-bold text-white font-mono">${cookie.name}</span>
+${cookie.is_session?'<span class="text-xs px-2 py-0.5 rounded-full bg-blue-900 text-blue-400">Session</span>':'<span class="text-xs px-2 py-0.5 rounded-full bg-purple-900 text-purple-400">Persistent</span>'}
+</div>
+<p class="text-xs text-gray-500 font-mono truncate">${cookie.value}</p>
+</div>
+<div class="text-right flex-shrink-0 ml-3">
+<p class="text-xs text-gray-500">Security</p>
+<p class="text-lg font-bold ${scoreColor}">${cookie.score}/10</p>
+</div>
+</div>
+<div class="grid grid-cols-3 gap-2 mb-2">
+<div class="flex items-center gap-1">
+${cookie.secure?'<span class="text-xs text-green-400">✓ Secure</span>':'<span class="text-xs text-red-400">✗ Secure</span>'}
+</div>
+<div class="flex items-center gap-1">
+${cookie.httponly?'<span class="text-xs text-green-400">✓ HttpOnly</span>':'<span class="text-xs text-red-400">✗ HttpOnly</span>'}
+</div>
+<div class="flex items-center gap-1">
+${cookie.samesite?`<span class="text-xs text-green-400">✓ SameSite=${cookie.samesite}</span>`:'<span class="text-xs text-red-400">✗ SameSite</span>'}
+</div>
+</div>
+${cookie.domain||cookie.path?`
+<div class="text-xs text-gray-500 mb-2">
+${cookie.domain?`<span>Domain: ${cookie.domain}</span> `:''} 
+${cookie.path?`<span>Path: ${cookie.path}</span>`:''}
+</div>
+`:''}
+${cookie.issues.length>0?`
+<div class="space-y-1 mt-2">
+${cookie.issues.map(issue=>`
+<div class="flex items-start gap-2 text-xs text-red-400 bg-red-900 bg-opacity-20 p-2 rounded">
+<span>⚠️</span>
+<span>${issue}</span>
+</div>
+`).join('')}
+</div>
+`:'<p class="text-xs text-green-400 mt-2">✓ All security attributes configured correctly</p>'}
+</div>
+`;
+}).join(''):`
+<div class="text-center py-8">
+<p class="text-gray-500 mb-2">🍪 No cookies detected</p>
+<p class="text-xs text-gray-600">This website doesn't set any cookies, or they're set via JavaScript</p>
+</div>
+`}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderDirectoryBruteforceResults(result){
+const findings=result.findings||[];
+const summary=result.summary||{};
+
+// Count by severity
+const severityCounts={critical:0,high:0,medium:0};
+findings.forEach(f=>{
+if(severityCounts.hasOwnProperty(f.severity)){
+severityCounts[f.severity]++;
+}
+});
+
+// Count by status code
+const statusCodes=summary.by_status||{};
+
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('dirBruteContent').classList.toggle('hidden');document.getElementById('dirBruteChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-pink-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">Directory Bruteforce</h2>
+<p class="text-sm text-gray-400">${summary.total_found||0} path${summary.total_found!==1?'s':''} found (${summary.total_tested||0} tested)${summary.false_positives_filtered>0?` - ${summary.false_positives_filtered} false positives filtered`:''}</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+${summary.baseline_detected?`<span class="text-xs px-2 py-1 rounded bg-green-900 text-green-400">✓ Smart Filter</span>`:''}
+${summary.total_found>0?`
+<div class="text-right">
+<p class="text-xs text-gray-400">Found</p>
+<p class="text-lg font-bold gradient-text">${summary.total_found}</p>
+</div>
+`:''}
+${severityCounts.critical>0?`<div class="text-right"><p class="text-xs text-gray-400">Critical</p><p class="text-lg font-bold text-red-500">${severityCounts.critical}</p></div>`:''}
+${severityCounts.high>0?`<div class="text-right"><p class="text-xs text-gray-400">High Risk</p><p class="text-lg font-bold text-orange-400">${severityCounts.high}</p></div>`:''}
+${severityCounts.medium>0?`<div class="text-right"><p class="text-xs text-gray-400">Medium</p><p class="text-lg font-bold text-yellow-400">${severityCounts.medium}</p></div>`:''}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="dirBruteChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="dirBruteContent" class="space-y-2">
+${findings.length>0?findings.map(finding=>{
+const severityColors={critical:'border-red-800 bg-red-900',high:'border-red-700 bg-red-900',medium:'border-yellow-700 bg-yellow-900'};
+const statusColors={200:'text-green-400',401:'text-yellow-400',403:'text-orange-400'};
+const analysis=finding.content_analysis||{};
+return `
+<div class="border ${severityColors[finding.severity]||'border-gray-700 bg-gray-800'} bg-opacity-10 rounded p-3">
+<div class="flex justify-between items-start mb-2">
+<div class="flex-1 min-w-0">
+<div class="flex items-center gap-2 mb-1">
+<span class="font-mono text-sm text-white">${finding.path}</span>
+<span class="text-xs px-2 py-0.5 rounded font-bold ${statusColors[finding.status]||'text-gray-400'}">${finding.status}</span>
+${finding.severity==='critical'?'<span class="text-xs px-2 py-0.5 rounded bg-red-900 text-red-300 font-bold">🔥 CRITICAL</span>':
+finding.severity==='high'?'<span class="text-xs px-2 py-0.5 rounded bg-red-900 text-red-400">HIGH RISK</span>':''}
+</div>
+<p class="text-xs text-gray-400">${finding.message}</p>
+${analysis.findings&&analysis.findings.length>0?`
+<div class="mt-2 p-2 bg-red-950 border border-red-800 rounded">
+<p class="text-xs font-bold text-red-300 mb-1">⚠️ Content Analysis:</p>
+<ul class="text-xs text-red-400 space-y-1">
+${analysis.findings.map(f=>`<li>• ${f}</li>`).join('')}
+</ul>
+${analysis.has_credentials?`<p class="text-xs text-red-300 mt-2 font-semibold">🚨 Credentials exposed - immediate action required!</p>`:''}
+</div>
+`:''}
+</div>
+<div class="flex-shrink-0 ml-3 text-right">
+${finding.size>0?`<p class="text-xs text-gray-500">${(finding.size/1024).toFixed(1)} KB</p>`:''}
+${finding.content_type?`<p class="text-xs text-gray-600 font-mono">${finding.content_type.split(';')[0]}</p>`:''}
+</div>
+</div>
+<div class="flex items-center gap-2 mt-2">
+<a href="${finding.url}" target="_blank" class="text-xs text-blue-400 hover:text-blue-300">Open ↗</a>
+${finding.server?`<span class="text-xs text-gray-600">Server: ${finding.server}</span>`:''}
+</div>
+</div>
+`;
+}).join(''):`
+<div class="text-center py-8">
+<svg class="w-16 h-16 text-green-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<p class="text-green-400 font-semibold mb-2">✓ No vulnerable paths found</p>
+<p class="text-xs text-gray-500">All ${summary.total_tested||0} tested paths returned 404${summary.baseline_detected?' (smart filtering enabled)':''}</p>
+${summary.false_positives_filtered>0?`<p class="text-xs text-gray-600 mt-2">${summary.false_positives_filtered} false positive${summary.false_positives_filtered>1?'s':''} automatically filtered</p>`:''}
+</div>
+`}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderTechStackResults(result){
+const technologies=result.technologies||{};
+const categories=result.categories||{};
+const summary=result.summary||{};
+
+// Collect all CVEs
+const allCVEs=[];
+Object.entries(technologies).forEach(([techName,techData])=>{
+if(techData.vulnerabilities&&techData.vulnerabilities.length>0){
+techData.vulnerabilities.forEach(vuln=>{
+allCVEs.push({
+...vuln,
+tech:techName,
+version:techData.version
+});
+});
+}
+});
+
+// Sort CVEs by severity
+const severityOrder={critical:0,high:1,medium:2,low:3};
+allCVEs.sort((a,b)=>severityOrder[a.severity]-severityOrder[b.severity]);
+
+const categoryIcons={
+cms:'🎨',
+frameworks:'⚛️',
+libraries:'📚',
+cdn:'☁️',
+analytics:'📊',
+fonts:'🔤',
+servers:'🖥️',
+languages:'💻'
+};
+
+const categoryNames={
+cms:'Content Management',
+frameworks:'Frontend Frameworks',
+libraries:'JavaScript Libraries',
+cdn:'CDN & Hosting',
+analytics:'Analytics & Tracking',
+fonts:'Fonts & Icons',
+servers:'Web Servers',
+languages:'Programming Languages'
+};
+
+// CVE Alert Card (if vulnerabilities found)
+if(allCVEs.length>0){
+const cveAlertCard=document.createElement('div');
+cveAlertCard.className='card p-6 mb-6 border-2 border-red-700';
+cveAlertCard.innerHTML=`
+<div class="flex items-center gap-3 mb-4">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+</div>
+<div>
+<h3 class="text-xl font-bold text-red-400">⚠️ Security Vulnerabilities Detected</h3>
+<p class="text-sm text-gray-400">${allCVEs.length} known CVE${allCVEs.length>1?'s':''} found in detected technologies</p>
+</div>
+</div>
+<div class="space-y-2 max-h-96 overflow-y-auto">
+${allCVEs.map(cve=>{
+const exploitabilityColor=cve.exploitability_score==='High'?'text-red-400':cve.exploitability_score==='Medium'?'text-yellow-400':'text-green-400';
+const exploitIcon=cve.exploitability_score==='High'?'🔥':'⚠️';
+return `
+<div class="bg-red-900 bg-opacity-20 border border-red-800 rounded-lg p-3">
+<div class="flex items-start justify-between mb-2">
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-1 flex-wrap">
+<span class="badge-${cve.severity}">${cve.severity.toUpperCase()}</span>
+<span class="font-mono text-sm text-white font-bold">${cve.cve}</span>
+<span class="text-xs text-gray-500">CVSS ${cve.cvss}</span>
+${cve.exploitability_score&&cve.exploitability_score!=='N/A'?`
+<span class="text-xs px-2 py-0.5 rounded bg-opacity-20 ${cve.exploitability_score==='High'?'bg-red-500 text-red-300':'bg-yellow-500 text-yellow-300'}">${exploitIcon} ${cve.exploitability_score} Exploitability</span>
+`:''}
+${cve.public_exploits?`<span class="text-xs px-2 py-0.5 rounded bg-red-900 text-red-300 font-semibold">⚡ Public Exploit Available</span>`:''}
+</div>
+<div class="flex items-center gap-2 text-xs text-gray-400">
+<span class="text-cyan-400">${cve.tech}</span>
+${cve.version?`<span class="font-mono">v${cve.version}</span>`:''}
+</div>
+</div>
+<div class="flex gap-2">
+<a href="${cve.link}" target="_blank" class="text-blue-400 hover:text-blue-300 text-xs whitespace-nowrap">NVD ↗</a>
+${cve.exploitdb_link?`<a href="${cve.exploitdb_link}" target="_blank" class="text-purple-400 hover:text-purple-300 text-xs whitespace-nowrap">ExploitDB ↗</a>`:''}
+</div>
+</div>
+<p class="text-sm text-gray-300 mb-2">${cve.desc}</p>
+${cve.attack_vector||cve.attack_complexity||cve.privileges_required||cve.user_interaction?`
+<div class="grid grid-cols-2 md:grid-cols-4 gap-2 mt-2 p-2 bg-gray-900 bg-opacity-50 rounded">
+${cve.attack_vector&&cve.attack_vector!=='Unknown'?`
+<div>
+<p class="text-xs text-gray-500">Attack Vector</p>
+<p class="text-xs font-semibold ${cve.attack_vector==='Network'?'text-red-400':'text-yellow-400'}">${cve.attack_vector}</p>
+</div>
+`:''}
+${cve.attack_complexity&&cve.attack_complexity!=='Unknown'?`
+<div>
+<p class="text-xs text-gray-500">Complexity</p>
+<p class="text-xs font-semibold ${cve.attack_complexity==='Low'?'text-red-400':'text-green-400'}">${cve.attack_complexity}</p>
+</div>
+`:''}
+${cve.privileges_required&&cve.privileges_required!=='Unknown'?`
+<div>
+<p class="text-xs text-gray-500">Privileges</p>
+<p class="text-xs font-semibold ${cve.privileges_required==='None'?'text-red-400':'text-yellow-400'}">${cve.privileges_required}</p>
+</div>
+`:''}
+${cve.user_interaction&&cve.user_interaction!=='Unknown'?`
+<div>
+<p class="text-xs text-gray-500">User Action</p>
+<p class="text-xs font-semibold ${cve.user_interaction==='None'?'text-red-400':'text-green-400'}">${cve.user_interaction}</p>
+</div>
+`:''}
+</div>
+`:''}
+${cve.public_exploits&&cve.exploit_sources&&cve.exploit_sources.length>0?`
+<div class="mt-2 p-2 bg-red-950 border border-red-800 rounded">
+<p class="text-xs font-bold text-red-300 mb-1">⚠️ Exploit Availability:</p>
+<p class="text-xs text-red-400">Known exploits: ${cve.exploit_sources.join(', ')}</p>
+${cve.exploit_maturity?`<p class="text-xs text-red-400">Maturity: ${cve.exploit_maturity}</p>`:''}
+</div>
+`:''}
+</div>
+`;
+}).join('')}
+</div>
+`;
+moduleResultsContainer.appendChild(cveAlertCard);
+}
+
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('techStackContent').classList.toggle('hidden');document.getElementById('techStackChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">Technology Stack</h2>
+<p class="text-sm text-gray-400">${summary.total_detected||0} technolog${summary.total_detected!==1?'ies':'y'} detected</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+${summary.total_detected>0?`
+<div class="text-right">
+<p class="text-xs text-gray-400">Total</p>
+<p class="text-lg font-bold gradient-text">${summary.total_detected}</p>
+</div>
+`:''}
+${summary.vulnerability_count>0?`
+<div class="text-right">
+<p class="text-xs text-gray-400">CVEs</p>
+<p class="text-lg font-bold text-red-400">${summary.vulnerability_count}</p>
+</div>
+`:''}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="techStackChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="techStackContent" class="space-y-3">
+${summary.total_detected>0?Object.entries(categories).map(([categoryKey,techs])=>{
+if(!techs||techs.length===0)return '';
+return `
+<div class="border border-gray-700 rounded-lg overflow-hidden">
+<div class="bg-gray-800 bg-opacity-40 px-4 py-3 flex items-center justify-between">
+<div class="flex items-center gap-2">
+<span class="text-2xl">${categoryIcons[categoryKey]||'🔧'}</span>
+<span class="text-white font-semibold">${categoryNames[categoryKey]||categoryKey}</span>
+</div>
+<span class="text-xs px-2 py-1 rounded-full bg-gray-700 text-gray-300">${techs.length}</span>
+</div>
+<div class="p-3 grid grid-cols-1 gap-2">
+${techs.map(tech=>`
+<div class="bg-gray-900 bg-opacity-30 p-3 rounded border ${tech.cve_count?'border-red-700':'border-gray-800'}">
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-3">
+<div class="w-8 h-8 rounded-full bg-gradient-to-br from-cyan-500 to-blue-600 flex items-center justify-center text-white font-bold text-xs">
+${tech.name.substring(0,2).toUpperCase()}
+</div>
+<div>
+<span class="text-white font-medium">${tech.name}</span>
+${tech.version?`<span class="text-xs text-gray-500 ml-2 font-mono">v${tech.version}</span>`:''}
+</div>
+</div>
+<div class="flex gap-1 items-center">
+${tech.cve_count?`<span class="text-xs px-2 py-1 rounded bg-red-900 text-red-400 font-bold">${tech.cve_count} CVE${tech.cve_count>1?'s':''}</span>`:''}
+${tech.methods.map(method=>{
+const methodColors={
+'HTML':'bg-blue-900 text-blue-400',
+'Meta Tags':'bg-purple-900 text-purple-400',
+'HTTP Headers':'bg-green-900 text-green-400',
+'JavaScript':'bg-yellow-900 text-yellow-400'
+};
+return `<span class="text-xs px-2 py-1 rounded ${methodColors[method]||'bg-gray-700 text-gray-400'}">${method}</span>`;
+}).join('')}
+</div>
+</div>
+${tech.vulnerabilities&&tech.vulnerabilities.length>0?`
+<div class="mt-2 space-y-1">
+${tech.vulnerabilities.map(vuln=>`
+<div class="bg-red-900 bg-opacity-20 border border-red-800 rounded p-2">
+<div class="flex items-center justify-between mb-1">
+<div class="flex items-center gap-2">
+<span class="badge-${vuln.severity}">${vuln.severity.toUpperCase()}</span>
+<span class="font-mono text-xs text-white">${vuln.cve}</span>
+<span class="text-xs text-gray-500">CVSS ${vuln.cvss}</span>
+</div>
+<a href="${vuln.link}" target="_blank" class="text-blue-400 hover:text-blue-300 text-xs">Details ↗</a>
+</div>
+<p class="text-xs text-gray-400">${vuln.desc}</p>
+</div>
+`).join('')}
+</div>
+`:''}
+</div>
+`).join('')}
+</div>
+</div>
+`;
+}).join(''):`
+<div class="text-center py-8">
+<svg class="w-16 h-16 text-gray-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<p class="text-gray-500 mb-2">No technologies detected</p>
+<p class="text-xs text-gray-600">Could not identify the technology stack</p>
+</div>
+`}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderXSSResults(result){
+const vulnerabilities=result.vulnerabilities||[];
+const summary=result.summary||{};
+
+// Alert card if XSS found
+if(vulnerabilities.length>0){
+const alertCard=document.createElement('div');
+alertCard.className='card p-6 mb-6 border-2 border-red-700';
+alertCard.innerHTML=`
+<div class="flex items-center gap-3 mb-4">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+</div>
+<div>
+<h3 class="text-xl font-bold text-red-400">⚠️ XSS Vulnerabilities Detected</h3>
+<p class="text-sm text-gray-400">${vulnerabilities.length} confirmed XSS injection point${vulnerabilities.length>1?'s':''} with verified execution</p>
+</div>
+</div>
+<div class="space-y-2 max-h-96 overflow-y-auto">
+${vulnerabilities.map(vuln=>`
+<div class="bg-red-900 bg-opacity-20 border border-red-800 rounded-lg p-4">
+<div class="flex items-start justify-between mb-3">
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-2">
+<span class="badge-${vuln.severity}">${vuln.severity.toUpperCase()}</span>
+<span class="text-white font-bold">${vuln.type}</span>
+<span class="text-xs px-2 py-1 rounded bg-gray-700 text-gray-300">${vuln.method}</span>
+</div>
+<div class="text-sm text-gray-400 mb-2">
+<span class="text-cyan-400">Parameter:</span> <span class="font-mono text-white">${vuln.parameter}</span>
+<span class="ml-3 text-purple-400">Context:</span> <span class="font-mono text-white">${vuln.context}</span>
+</div>
+</div>
+</div>
+<div class="bg-gray-900 p-3 rounded mb-2">
+<p class="text-xs text-gray-500 mb-1">Payload:</p>
+<code class="text-xs text-green-400 font-mono break-all">${vuln.payload}</code>
+</div>
+<div class="bg-gray-900 p-3 rounded mb-2">
+<p class="text-xs text-gray-500 mb-1">Vulnerable URL:</p>
+<code class="text-xs text-blue-400 font-mono break-all">${vuln.url}</code>
+</div>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<span class="text-xs text-green-400">✓ ${vuln.proof}</span>
+</div>
+<a href="${vuln.url}" target="_blank" class="text-xs text-blue-400 hover:text-blue-300">Test ↗</a>
+</div>
+</div>
+`).join('')}
+</div>
+`;
+moduleResultsContainer.appendChild(alertCard);
+}
+
+// Main XSS Scanner Card
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('xssContent').classList.toggle('hidden');document.getElementById('xssChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-orange-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">XSS Scanner</h2>
+<p class="text-sm text-gray-400">${summary.total_found||0} vulnerabilit${summary.total_found!==1?'ies':'y'} found</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+${summary.total_found>0?`
+<div class="text-right">
+<p class="text-xs text-gray-400">XSS Found</p>
+<p class="text-lg font-bold text-red-400">${summary.total_found}</p>
+</div>
+${summary.by_severity.high>0?`<div class="text-right"><p class="text-xs text-gray-400">High</p><p class="text-lg font-bold text-red-400">${summary.by_severity.high}</p></div>`:''}
+`:'<span class="text-sm text-green-400">✓ No XSS vulnerabilities</span>'}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="xssChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="xssContent" class="space-y-3">
+${summary.total_found>0?`
+<div class="bg-gray-900 bg-opacity-30 p-4 rounded border border-gray-700">
+<h3 class="text-white font-semibold mb-3">Scan Summary</h3>
+<div class="grid grid-cols-2 gap-3 text-sm">
+<div>
+<p class="text-gray-400">Total Vulnerabilities</p>
+<p class="text-white font-bold text-lg">${summary.total_found}</p>
+</div>
+<div>
+<p class="text-gray-400">Scan Duration</p>
+<p class="text-white font-mono">${summary.duration}</p>
+</div>
+</div>
+${Object.keys(summary.by_type).length>0?`
+<div class="mt-3">
+<p class="text-gray-400 text-xs mb-2">By Type:</p>
+<div class="flex flex-wrap gap-2">
+${Object.entries(summary.by_type).map(([type,count])=>`
+<span class="text-xs px-3 py-1 rounded bg-gray-700 text-white">${type}: ${count}</span>
+`).join('')}
+</div>
+</div>
+`:''}
+</div>
+`:`
+<div class="text-center py-8">
+<svg class="w-16 h-16 text-green-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<p class="text-green-400 font-semibold mb-2">✓ No XSS vulnerabilities detected</p>
+<p class="text-xs text-gray-500">Tested reflected, DOM-based, and form-based XSS vectors</p>
+<p class="text-xs text-gray-600 mt-2">Scan completed in ${summary.duration}</p>
+</div>
+`}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderSQLInjectionResults(result){
+const vulnerabilities=result.vulnerabilities||[];
+const summary=result.summary||{};
+
+// Alert card if SQL injection found
+if(vulnerabilities.length>0){
+const alertCard=document.createElement('div');
+alertCard.className='card p-6 mb-6 border-2 border-red-700';
+alertCard.innerHTML=`
+<div class="flex items-center gap-3 mb-4">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-red-700 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path></svg>
+</div>
+<div>
+<h3 class="text-xl font-bold text-red-400">🚨 SQL Injection Vulnerabilities Detected</h3>
+<p class="text-sm text-gray-400">${vulnerabilities.length} confirmed SQL injection point${vulnerabilities.length>1?'s':''} - CRITICAL RISK</p>
+</div>
+</div>
+<div class="space-y-2 max-h-96 overflow-y-auto">
+${vulnerabilities.map(vuln=>`
+<div class="bg-red-900 bg-opacity-20 border border-red-800 rounded-lg p-4">
+<div class="flex items-start justify-between mb-3">
+<div class="flex-1">
+<div class="flex items-center gap-2 mb-2">
+<span class="badge-${vuln.severity}">${vuln.severity.toUpperCase()}</span>
+<span class="text-white font-bold">${vuln.type}</span>
+<span class="text-xs px-2 py-1 rounded bg-gray-700 text-gray-300">${vuln.method}</span>
+${vuln.database!=='Unknown'?`<span class="text-xs px-2 py-1 rounded bg-purple-900 text-purple-400">${vuln.database}</span>`:''}
+</div>
+<div class="text-sm text-gray-400 mb-2">
+<span class="text-cyan-400">Parameter:</span> <span class="font-mono text-white">${vuln.parameter}</span>
+</div>
+</div>
+</div>
+<div class="bg-gray-900 p-3 rounded mb-2">
+<p class="text-xs text-gray-500 mb-1">Payload:</p>
+<code class="text-xs text-red-400 font-mono break-all">${vuln.payload}</code>
+</div>
+<div class="bg-gray-900 p-3 rounded mb-2">
+<p class="text-xs text-gray-500 mb-1">Vulnerable URL:</p>
+<code class="text-xs text-blue-400 font-mono break-all">${vuln.url}</code>
+</div>
+<div class="flex items-center justify-between mb-2">
+<div class="flex items-center gap-2">
+<svg class="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<span class="text-xs text-green-400">✓ ${vuln.proof}</span>
+</div>
+<a href="${vuln.url}" target="_blank" class="text-xs text-blue-400 hover:text-blue-300">Test ↗</a>
+</div>
+<div class="bg-yellow-900 bg-opacity-20 border border-yellow-800 rounded p-3">
+<p class="text-xs font-semibold text-yellow-400 mb-2">🛡️ Mitigation:</p>
+<ul class="text-xs text-gray-300 space-y-1">
+<li>• Use parameterized queries (prepared statements)</li>
+<li>• Never concatenate user input with SQL queries</li>
+<li>• Use ORM frameworks (SQLAlchemy, Django ORM)</li>
+<li>• Implement input validation and sanitization</li>
+<li>• Apply principle of least privilege for database users</li>
+<li>• Use stored procedures with proper parameter handling</li>
+</ul>
+</div>
+</div>
+`).join('')}
+</div>
+`;
+moduleResultsContainer.appendChild(alertCard);
+}
+
+// Main SQL Injection Card
+const mainCard=document.createElement('div');
+mainCard.className='card p-6 mb-6';
+mainCard.innerHTML=`
+<div class="flex justify-between items-center mb-4 cursor-pointer" onclick="document.getElementById('sqliContent').classList.toggle('hidden');document.getElementById('sqliChevron').classList.toggle('rotate-180')">
+<div class="flex items-center gap-3">
+<div class="w-12 h-12 rounded-lg bg-gradient-to-br from-red-500 to-pink-600 flex items-center justify-center">
+<svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"></path></svg>
+</div>
+<div>
+<h2 class="text-2xl font-bold text-white">SQL Injection Scanner</h2>
+<p class="text-sm text-gray-400">${summary.total_found||0} vulnerabilit${summary.total_found!==1?'ies':'y'} found</p>
+</div>
+</div>
+<div class="flex items-center gap-4">
+${summary.total_found>0?`
+<div class="text-right">
+<p class="text-xs text-gray-400">SQLi Found</p>
+<p class="text-lg font-bold text-red-400">${summary.total_found}</p>
+</div>
+${summary.by_severity.critical>0?`<div class="text-right"><p class="text-xs text-gray-400">Critical</p><p class="text-lg font-bold text-red-400">${summary.by_severity.critical}</p></div>`:''}
+`:'<span class="text-sm text-green-400">✓ No SQL injection vulnerabilities</span>'}
+<svg class="w-6 h-6 text-gray-400 transform transition-transform" id="sqliChevron" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
+</div>
+</div>
+<div id="sqliContent" class="space-y-3">
+${summary.total_found>0?`
+<div class="bg-gray-900 bg-opacity-30 p-4 rounded border border-gray-700">
+<h3 class="text-white font-semibold mb-3">Scan Summary</h3>
+<div class="grid grid-cols-2 gap-3 text-sm">
+<div>
+<p class="text-gray-400">Total Vulnerabilities</p>
+<p class="text-white font-bold text-lg">${summary.total_found}</p>
+</div>
+<div>
+<p class="text-gray-400">Scan Duration</p>
+<p class="text-white font-mono">${summary.duration}</p>
+</div>
+</div>
+${Object.keys(summary.by_type).length>0?`
+<div class="mt-3">
+<p class="text-gray-400 text-xs mb-2">By Type:</p>
+<div class="flex flex-wrap gap-2">
+${Object.entries(summary.by_type).map(([type,count])=>`
+<span class="text-xs px-3 py-1 rounded bg-gray-700 text-white">${type}: ${count}</span>
+`).join('')}
+</div>
+</div>
+`:''}
+${Object.keys(summary.databases||{}).length>0?`
+<div class="mt-3">
+<p class="text-gray-400 text-xs mb-2">Detected Databases:</p>
+<div class="flex flex-wrap gap-2">
+${Object.entries(summary.databases).map(([db,count])=>`
+<span class="text-xs px-3 py-1 rounded bg-purple-900 text-purple-400">${db}</span>
+`).join('')}
+</div>
+</div>
+`:''}
+</div>
+`:`
+<div class="text-center py-8">
+<svg class="w-16 h-16 text-green-600 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+<p class="text-green-400 font-semibold mb-2">✓ No SQL injection vulnerabilities detected</p>
+<p class="text-xs text-gray-500">Tested error-based, boolean-based, and form-based SQL injection</p>
+<p class="text-xs text-gray-600 mt-2">Scan completed in ${summary.duration}</p>
+</div>
+`}
+</div>
+`;
+moduleResultsContainer.appendChild(mainCard);
+}
+
+function renderGenericModuleResult(moduleId,result){
+const card=document.createElement('div');
+card.className='card p-6 mb-6';
+card.innerHTML=`
+<h2 class="text-xl font-semibold text-white mb-4">${MODULE_NAMES[moduleId]||moduleId}</h2>
+<p class="text-gray-400">Module implementation in progress...</p>
+`;
+moduleResultsContainer.appendChild(card);
+}
+
+// Render scanned modules in sidebar
+const moduleList=document.getElementById('moduleList');
+selectedModules.forEach(moduleId=>{
+const result=moduleResults[moduleId];
+let findings=0;
+let cveCount=0;
+let xssCount=0;
+let badgeColor='bg-green-600';
+
+if(moduleId==='port_scan'&&result&&result.summary){
+findings=result.summary.open_ports||0;
+}
+
+if(moduleId==='whatruns'&&result&&result.summary){
+if(result.summary.vulnerability_count>0){
+cveCount=result.summary.vulnerability_count;
+findings=cveCount;
+badgeColor='bg-red-600';
+}else{
+findings=result.summary.total_detected||0;
+}
+}
+
+if(moduleId==='xss_engine'&&result&&result.summary){
+if(result.summary.total_found>0){
+xssCount=result.summary.total_found;
+findings=xssCount;
+badgeColor='bg-red-600';
+}
+}
+
+if(moduleId==='sql_injection'&&result&&result.summary){
+if(result.summary.total_found>0){
+findings=result.summary.total_found;
+badgeColor='bg-red-600';
+}
+}
+
+const div=document.createElement('div');
+div.className='text-sm bg-gray-800 px-3 py-2 rounded border border-gray-700 font-mono flex justify-between items-center';
+div.innerHTML=`
+<span class="text-gray-300">${MODULE_NAMES[moduleId]||moduleId}</span>
+${findings>0?`<span class="${badgeColor} text-white px-2 py-1 rounded text-xs font-bold">${cveCount>0?`${findings} CVE${findings>1?'s':''}`:xssCount>0?`${findings} XSS`:findings}</span>`:''}
+`;
+moduleList.appendChild(div);
+});
+</script>
+</body>
+</html>
+

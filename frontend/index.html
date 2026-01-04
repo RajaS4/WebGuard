@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WebGuard Scanner</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg-dark:#0d1117;--bg-card:#161b22;--border-color:#30363d;--text-light:#c9d1d9;--text-muted:#8b949e;--accent-start:#00f7ff;--accent-end:#00e0ff;--green:#34d399;--red:#ef4444;--yellow:#facc15;--orange:#fb923c;--blue:#60a5fa;--purple:#a78bfa}
+body{font-family:'Space Grotesk',sans-serif;background:var(--bg-dark);color:var(--text-light);overflow-x:hidden;margin:0}
+.font-mono{font-family:'JetBrains Mono',monospace}
+.gradient-text{background-image:linear-gradient(to right,var(--accent-start),var(--accent-end));-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.2)}
+.btn-primary{background:linear-gradient(to right,var(--accent-start),var(--accent-end));color:var(--bg-dark);font-weight:700;padding:12px 24px;border-radius:8px;transition:all .2s;box-shadow:0 4px 12px rgba(0,247,255,.2);border:none;cursor:pointer}
+.btn-primary:hover{opacity:.9;box-shadow:0 6px 16px rgba(0,247,255,.3)}
+.sidebar{width:260px;background:#0a0e14;height:100vh;position:fixed;left:0;top:0;border-right:1px solid var(--border-color);display:flex;flex-direction:column;justify-content:space-between;padding:24px}
+.logo{font-size:24px;font-weight:700;letter-spacing:1px;cursor:pointer;transition:opacity .2s}
+.logo:hover{opacity:.8}
+.nav-link{display:flex;align-items:center;padding:12px 16px;color:var(--text-muted);text-decoration:none;border-radius:8px;transition:all .2s;margin-bottom:8px}
+.nav-link:hover,.nav-link.active{background:var(--bg-card);color:var(--text-light)}
+.nav-link svg{width:20px;height:20px;margin-right:12px}
+.main-content{margin-left:260px;padding:32px}
+.stat-card{background:var(--bg-card);border:1px solid var(--border-color);border-radius:12px;padding:24px;transition:all .2s}
+.stat-card:hover{border-color:var(--accent-end)}
+</style>
+</head>
+<body>
+<aside class="sidebar">
+<div>
+<a href="index.html" class="logo gradient-text" style="text-decoration:none;display:block;margin-bottom:40px">WEBGUARD</a>
+<nav>
+<a href="index.html" class="nav-link active">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m0 0l-7 7m7-7v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path></svg>
+Dashboard
+</a>
+<a href="new-scan.html" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+New Scan
+</a>
+<a href="#" class="nav-link">
+<svg fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 2v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path></svg>
+Reports
+</a>
+</nav>
+</div>
+<div class="text-gray-500 text-xs">
+<p>&copy; 2026 WebGuard</p>
+<p class="mt-1">v1.0.0</p>
+</div>
+</aside>
+
+<main class="main-content">
+<div class="flex justify-between items-center mb-8">
+<h1 class="text-3xl font-bold text-white">Dashboard</h1>
+<a href="new-scan.html" class="btn-primary flex items-center" style="text-decoration:none">
+<svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+New Scan
+</a>
+</div>
+
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+<div class="stat-card">
+<h2 class="text-xl font-semibold text-white mb-4">Recent Scans</h2>
+<div id="recentScansList" class="space-y-4">
+<div class="text-gray-500 text-center py-4">No recent scans</div>
+</div>
+</div>
+<div class="stat-card">
+<h2 class="text-xl font-semibold text-white mb-4">Threat Overview</h2>
+<div class="space-y-3">
+<div class="flex justify-between items-center text-red-400"><span>Critical</span><span class="font-mono">0</span></div>
+<div class="flex justify-between items-center text-orange-400"><span>High</span><span class="font-mono">0</span></div>
+<div class="flex justify-between items-center text-yellow-400"><span>Medium</span><span class="font-mono">0</span></div>
+<div class="flex justify-between items-center text-blue-400"><span>Low</span><span class="font-mono">0</span></div>
+</div>
+</div>
+<div class="stat-card">
+<h2 class="text-xl font-semibold text-white mb-4">Statistics</h2>
+<div class="space-y-3">
+<div class="flex justify-between items-center text-gray-400"><span>Total Scans</span><span class="font-mono">0</span></div>
+<div class="flex justify-between items-center text-gray-400"><span>Threats Found</span><span class="font-mono">0</span></div>
+<div class="flex justify-between items-center text-gray-400"><span>Active Targets</span><span class="font-mono">0</span></div>
+<div class="flex justify-between items-center text-gray-400"><span>Resolved Issues</span><span class="font-mono">0</span></div>
+</div>
+</div>
+</div>
+</main>
+</body>
+</html>
